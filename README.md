@@ -71,3 +71,21 @@ Las tarjetas piden `img/<nombre>.webp` y usan el `.jpg` de respaldo (`<picture>`
 - `404.html`: la que da GitHub Pages para una dirección que no existe, con buscador (manda a `/portal/?q=…`) y vuelta al portal. Si la dirección lleva «logeador», enlaza a la guía nueva de Administrador de Tareas+.
 - `guias/index.html`: la lista de las 12 guías con páginas y tamaño. La rehace `python guias/construir.py` al terminar; `python guias/construir.py --indice` solo rehace la lista.
 - `sitemap.xml`: el portal y el índice de guías, para darlo de alta a mano en Search Console si se quiere. No hay `robots.txt`: los buscadores solo lo leen en la raíz del dominio (`kuerb0.github.io/robots.txt`), que no es este repositorio.
+
+## Cómo encaja
+
+| Qué | Para qué |
+|---|---|
+| `webs.json` | una entrada por tarjeta (lo único que se edita para añadir una web) |
+| `index.html`, `estilo.css`, `portal.js`, `fondo.js` | la página |
+| `guias/`, `flujogramas/` | PDF y esquemas de las apps |
+| `vuelos/`, `finanzas/`, `inicio/` | envoltorios instalables |
+| `herramientas/` | comprobaciones y generadores |
+| `docs/` | documentación temática y flujogramas |
+
+```mermaid
+flowchart LR
+    W[webs.json] --> P[portal.js] --> T[tarjetas en index.html]
+    H[herramientas/comprobar.py] -->|antes de publicar| W
+    T --> G[GitHub Pages]
+```
