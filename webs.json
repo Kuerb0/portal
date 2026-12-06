@@ -398,7 +398,7 @@
     "descargas": [
       {
         "texto": "Windows",
-        "archivo": "https://github.com/Kuerb0/descargas/releases/download/postit-v2.6.0/PostIt-2.6.0-Instalador.exe",
+        "archivo": "https://github.com/Kuerb0/descargas/releases/download/postit-v2.6.0/Post-It.2.6.0.-.Instalador.exe",
         "bytes": 289280
       },
       {
@@ -507,6 +507,7 @@
       "widgets",
       "panel"
     ],
+    "imagen": "img/gestor-alarmas.jpg",
     "url": "",
     "estado": "activa",
     "descargas": [
