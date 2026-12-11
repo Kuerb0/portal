@@ -490,7 +490,7 @@
   {
     "id": "gestoralarmas",
     "titulo": "Gestor-Alarma",
-    "version": "1.25.0",
+    "version": "1.32.0",
     "icono": "apps",
     "icono_img": "img/iconos/gestor-alarmas.png",
     "tipo": "app",
@@ -513,12 +513,12 @@
     "descargas": [
       {
         "texto": "Windows",
-        "archivo": "https://github.com/Kuerb0/Gestor-Alarma/releases/download/v1.25.0/GestorAlarma.1.25.0.-.Instalador.exe",
-        "bytes": 158941184,
-        "sha256": "7baf45e502e8aab877fa6a00c8fdb82fdd87f45249882cfb33d14c0f1578dc76"
+        "archivo": "https://github.com/Kuerb0/Gestor-Alarma/releases/download/v1.32.0/GestorAlarma.1.32.0.-.Instalador.exe",
+        "bytes": 158950400,
+        "sha256": "142bd52b942880071711a15b6619ed118dcf4fbc9b9136beac2fa17185497982"
       }
     ],
-    "novedades": "Gestor-Alarma 1.25.0: Agenda y Alarmas miran hasta 364 días (antes 120/60). Gestor-Alarma 1.10.0: esta entrada pasa a ser Gestor-Alarma, el panel lateral con widgets de escritorio (sustituye al antiguo Gestor de alarmas 1.0). Ctrl+Alt+J esconde o devuelve sus widgets a la vez que los de Consumo y Bancos; también desde la bandeja. Gestor de alarmas 1.0.3: Ctrl+Alt+J esconde o devuelve a la vez el panel de fichas y los widgets de Consumo y Bancos. Gestor de alarmas 1.0.2: Ctrl+Alt+J esconde o devuelve el panel de fichas. Gestor de alarmas 1.0.1: avisa de las versiones nuevas y se actualiza solo (cierra, actualiza y vuelve a abrir, sin perder tus alarmas). Puente con Post-It y Outlook y alarmas recurrentes.",
+    "novedades": "Gestor-Alarma 1.32.0: los widgets muestran un esqueleto que late mientras cargan y sus filas entran escalonadas (se apaga con «reducir movimiento»). Gestor-Alarma 1.25.0: Agenda y Alarmas miran hasta 364 días (antes 120/60). Gestor-Alarma 1.10.0: esta entrada pasa a ser Gestor-Alarma, el panel lateral con widgets de escritorio (sustituye al antiguo Gestor de alarmas 1.0). Ctrl+Alt+J esconde o devuelve sus widgets a la vez que los de Consumo y Bancos; también desde la bandeja. Gestor de alarmas 1.0.3: Ctrl+Alt+J esconde o devuelve a la vez el panel de fichas y los widgets de Consumo y Bancos. Gestor de alarmas 1.0.2: Ctrl+Alt+J esconde o devuelve el panel de fichas. Gestor de alarmas 1.0.1: avisa de las versiones nuevas y se actualiza solo (cierra, actualiza y vuelve a abrir, sin perder tus alarmas). Puente con Post-It y Outlook y alarmas recurrentes.",
     "requisitos": "Windows. Para el puente con Outlook, Outlook clásico.",
     "orden": 125
   }
