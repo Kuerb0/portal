@@ -1,10 +1,5 @@
-// Dibuja una tarjeta con miniatura por cada web de webs.json. Para añadir una web basta con añadirla a ese fichero
-// (y una captura en img/ con su copia .webp, o varias en «imagenes» para una galería; «descargas»: lista de {texto, archivo, bytes} que enlaza a las Releases; «flujograma»: un SVG de flujogramas/ para el botón «Esquema»; «guia»: un PDF de guias/ para el botón «Guía»). El README explica todos los campos.
+// Dibuja las tarjetas de webs.json. Para añadir un proyecto basta con añadirlo a ese fichero: docs/webs-json.md explica los campos.
 const rejilla = document.getElementById("rejilla");
-const vacio = document.getElementById("vacio");
-const contador = document.getElementById("contador");
-const buscar = document.getElementById("buscar");
-let webs = [], yaPintado = false;
 
 // Iconos Material de 24x24 (relleno). Un nombre desconocido usa «apps».
 const ICONOS = {
@@ -23,9 +18,7 @@ const ICONOS = {
   descarga: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
   pc: "M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z",
   movil: "M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z",
-  chevron: "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z",
   libro: "M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z",
-  ampliar: "M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z",
   video: "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z",
   pausa: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
   play: "M8 5v14l11-7z",
@@ -40,112 +33,120 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function dominio(url) {
-  try {
-    const u = new URL(url);
-    return u.host === "github.com" || u.host.endsWith(".github.io") ? u.host + u.pathname.replace(/\/$/, "") : u.host;   // en GitHub se ve la ruta
-  } catch (e) { return ""; }
-}
-
 // Windows (.exe, .bat, .msi), Android (.apk) o nada (vídeos y demás)
 function plataforma(d) {
   const f = d.archivo.toLowerCase().split("?")[0];
   return f.endsWith(".apk") ? "movil" : /\.(exe|bat|msi)$/.test(f) ? "pc" : "";
 }
 const NOMBRE = { pc: "Windows", movil: "Android" };
-const megas = b => b ? `${Math.max(1, Math.round(b / 1e6))} MB` : "";
-const esRepo = w => w.tipo === "repo" || (w.tipo === "app" && /github\.com/.test(w.url || ""));   // proyecto de GitHub: se enlaza el repositorio
+const MES = { day: "numeric", month: "long", year: "numeric" };
+const peso = b => !b ? "" : b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} KB` : `${Math.round(b / 1e6)} MB`;
+const nombreArchivo = d => d.archivo.split("/").pop();
+const versionDe = (w, d) => (nombreArchivo(d).match(/-(\d+\.\d+(?:\.\d+)?)-/) || [])[1] || w.version || "";   // el móvil puede ir por otra versión que el PC
+const esBat = w => (w.descargas || []).some(d => /\.bat$/i.test(d.archivo));
+
+// Tema que se está viendo: el elegido con el botón o, si no hay, el del sistema.
+const temaOscuro = matchMedia("(prefers-color-scheme: dark)");
+const seVeOscuro = () => (document.documentElement.dataset.tema || (temaOscuro.matches ? "oscuro" : "claro")) === "oscuro";
+const webp = s => s.replace(/\.jpg$/, ".webp");
+// Las capturas con versión oscura («imagenes_oscuro») cambian con el tema; solo se descarga el juego que se ve.
+function capturasDelTema() {
+  const oscuro = seVeOscuro();
+  document.querySelectorAll("img[data-oscuro]").forEach(i => {
+    const s = oscuro ? i.dataset.oscuro : i.dataset.claro;
+    if (i.getAttribute("src") === s) return;
+    i.previousElementSibling.srcset = webp(s);
+    i.src = s;
+  });
+}
+temaOscuro.addEventListener("change", capturasDelTema);
 
 function miniatura(w) {
   const fotos = w.imagenes && w.imagenes.length ? w.imagenes : w.imagen ? [w.imagen] : [];
-  const img = (s, k, extra) => `<picture><source srcset="${esc(s.replace(/\.jpg$/, ".webp"))}" type="image/webp"><img${extra} src="${esc(s)}" alt="Vista previa${fotos.length > 1 ? " " + (k + 1) : ""} de ${esc(w.titulo)}" width="640" height="360" loading="lazy" decoding="async"></picture>`;
+  const img = (claro, k, extra) => {
+    const oscuro = (w.imagenes_oscuro || [])[k], s = oscuro && seVeOscuro() ? oscuro : claro;
+    return `<picture><source srcset="${esc(webp(s))}" type="image/webp"><img${extra}${oscuro ? ` data-claro="${esc(claro)}" data-oscuro="${esc(oscuro)}"` : ""} src="${esc(s)}" alt="Captura${fotos.length > 1 ? " " + (k + 1) : ""} de ${esc(w.titulo)}" width="640" height="360" loading="lazy" decoding="async"></picture>`;
+  };
   if (fotos.length > 1) return `<div class="galeria">${fotos.map((s, k) => img(s, k, ` class="${k ? "" : "on"}"`)).join("")}
       <div class="puntos"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar el paso de capturas">${svg("pausa", 14)}</button>${fotos.map((_, k) => `<button type="button" data-k="${k}" class="${k ? "" : "on"}" aria-label="Ver captura ${k + 1}"></button>`).join("")}</div></div>`;
   if (fotos.length) return img(fotos[0], 0, "");
   return `<div class="sin-imagen" aria-hidden="true">${svg(w.icono, 56)}</div>`;
 }
 
-// Las apps llevan barra de ventana (nombre y versión); las webs, barra de navegador con su dirección.
-function barra(w) {
-  const texto = w.tipo === "app" ? `${w.titulo.replace(/\s*\(App\)$/, "")} ${w.version || ""}` : w.url ? dominio(w.url) : "En preparación";
-  return `<div class="barra${w.tipo === "app" ? " ventana" : ""}" aria-hidden="true"><i></i><i></i><i></i><span>${esc(texto.trim())}</span></div>`;
-}
-
-// Una línea solo cuando hay algo que decir.
+// Una línea bajo el resumen: dónde funciona y con quién está hecha.
 function insignia(w) {
-  if (!w.url && w.tipo !== "app") return `<span class="estado">En preparación</span>`;
-  if (w.tipo === "repo") return `<span class="estado">Repositorio</span>`;
-  if (w.tipo === "app") {
-    const p = ["pc", "movil"].filter(x => (w.descargas || []).some(d => plataforma(d) === x));
-    return `<span class="estado">${p.map(x => svg(x, 14)).join("")} ${p.length === 2 ? "Windows y Android" : "Solo " + NOMBRE[p[0] || "pc"]}</span>`;
-  }
-  if (/streamlit\.app/.test(w.url)) return `<span class="estado">Puede tardar 30 s en abrir</span>`;
-  return "";
+  const p = ["pc", "movil"].filter(x => (w.descargas || []).some(d => plataforma(d) === x));
+  const donde = w.tipo === "web" ? "Web" : w.tipo === "repo" ? "Repositorio" : p.length ? p.map(x => NOMBRE[x]).join(" y ") : "Windows";
+  const icono = w.tipo === "web" ? "flecha" : w.tipo === "repo" ? "codigo" : p[0] || "pc";
+  return `<span class="estado">${svg(icono, 14)} ${donde}</span>${w.autoria ? `<span class="estado">${esc(w.autoria)}</span>` : ""}`;
 }
 
-const enlaceDescarga = (d, clase, html) => `<a class="${clase}" href="${esc(d.archivo)}" download="${esc(d.archivo.split("/").pop())}">${html}</a>`;
+const enlaceDescarga = (d, clase, html) => `<a class="${clase}" href="${esc(d.archivo)}" download="${esc(nombreArchivo(d))}">${html}</a>`;
 
-// La acción principal: descargar (apps), abrir (webs) o ver en GitHub (repositorios).
+// La acción principal: descargar (apps), abrir (webs) o ver en GitHub (repositorios). Sin descarga, se dice con palabras.
 function principal(w) {
   const bajar = (w.descargas || []).filter(d => plataforma(d));
   if (bajar.length) return bajar.map(d => enlaceDescarga(d, "boton prin",
-    `${svg("descarga", 18)}<span>${bajar.length > 1 ? NOMBRE[plataforma(d)] : "Descargar para " + NOMBRE[plataforma(d)]}<small>${[w.version, megas(d.bytes)].filter(Boolean).join(" · ")}</small></span>`)).join("");
+    `${svg("descarga", 20)}<span>${bajar.length > 1 ? NOMBRE[plataforma(d)] : "Descargar para " + NOMBRE[plataforma(d)]}<small>${[versionDe(w, d), peso(d.bytes)].filter(Boolean).join(" · ")}</small></span>`)).join("");
+  if (w.sin_descarga) return `<p class="sin-descarga">${esc(w.sin_descarga)}</p>`;
   if (!w.url) return "";
-  const repo = esRepo(w);
-  return `<a class="boton prin" href="${esc(w.abrir || w.url)}" target="_blank" rel="noopener">${repo ? svg("codigo", 18) + "Ver en GitHub" : "Abrir la web " + svg("flecha", 18)}</a>`;
+  return `<a class="boton prin" href="${esc(w.abrir || w.url)}" target="_blank" rel="noopener">${w.tipo === "repo" || /github\.com/.test(w.url) ? svg("codigo", 18) + "Ver en GitHub" : "Abrir la web " + svg("flecha", 18)}</a>`;
 }
 
 function secundarias(w) {
-  const b = (w.descargas || []).filter(d => !plataforma(d)).map(d => enlaceDescarga(d, "boton sec", `${svg("video", 16)}${esc(d.texto)}`));
-  if (w.flujograma) b.push(`<button type="button" class="boton sec" data-panel="flujo" aria-expanded="false" aria-label="Esquema de cómo funciona ${esc(w.titulo)}">${svg("arbol", 16)}Esquema</button>`);
+  const b = [];
+  if (w.version_web) b.push(`<a class="boton sec" href="${esc(w.version_web)}">${svg("flecha", 16)}Probar en la web</a>`);
   if (w.guia) b.push(`<a class="boton sec" href="${esc(w.guia)}" target="_blank" rel="noopener" aria-label="Guía en PDF de ${esc(w.titulo)}">${svg("libro", 16)}Guía</a>`);
-  if (w.tipo === "app" && esRepo(w)) b.push(`<a class="boton sec" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="Código de ${esc(w.titulo)} en GitHub">${svg("codigo", 16)}GitHub</a>`);
+  if (w.flujograma) b.push(`<button type="button" class="boton sec" data-ampliar="${esc(w.flujograma)}" data-titulo="${esc(w.titulo)}" aria-label="Esquema de cómo funciona ${esc(w.titulo)}">${svg("arbol", 16)}Esquema</button>`);
+  (w.descargas || []).filter(d => !plataforma(d)).forEach(d => b.push(enlaceDescarga(d, "boton sec", `${svg("video", 16)}${esc(d.texto)}`)));
   return b.join("");
 }
 
-// Lo que se ve al ampliar la tarjeta: la descripción completa, novedades, requisitos y enlaces a la Release y al repositorio.
+// La huella de cada archivo, entera y a la vista. comprobar.py la compara con la que da GitHub para la Release.
+function huellas(w) {
+  const l = (w.descargas || []).filter(d => d.sha256);
+  if (!l.length) return "";
+  return `<h4>Huella SHA-256 <a href="#huella">Cómo comprobarla</a></h4><ul>${l.map(d => `<li><span>${esc(nombreArchivo(d))}</span><code>${esc(d.sha256)}</code>
+      <button type="button" data-copiar="${esc(d.sha256)}" aria-label="Copiar la huella de ${esc(nombreArchivo(d))}">Copiar</button></li>`).join("")}</ul>`;
+}
+
+// De «novedades» solo sale lo de la última versión; el resto está en las notas de la Release.
+function ultimaNovedad(w) {
+  const n = (w.novedades || "").split("\n")[0], corte = n.slice(1).search(/\.\s+\p{Lu}[\p{L} ]* \d+\.\d+(\.\d+)?:/u);
+  return corte < 0 ? n : n.slice(0, corte + 2);
+}
+
 function detalle(w) {
   const rel = (w.descargas || []).map(d => d.archivo.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\//)).find(Boolean);
-  const repo = esRepo(w) ? w.url : rel && rel[1] !== "Kuerb0/descargas" ? `https://github.com/${rel[1]}` : "";
-  const enlaces = [rel && `<a href="https://github.com/${rel[1]}/releases/tag/${rel[2]}" target="_blank" rel="noopener">Notas de la versión ${esc(w.version || "")}</a>`,
-                   repo && `<a href="${esc(repo)}" target="_blank" rel="noopener">Código en GitHub</a>`].filter(Boolean);
-  return `<div class="detalle" id="d-${esc(w.id)}">
-      <p>${esc(w.descripcion)}</p>
-      ${w.novedades ? `<h4>Novedades${w.version ? " de la " + esc(w.version) : ""}</h4><p>${esc(w.novedades)}</p>` : ""}
-      ${w.requisitos ? `<h4>Requisitos</h4><p>${esc(w.requisitos)}</p>` : ""}
-      ${enlaces.length ? `<p class="enlaces-detalle">${enlaces.join("")}</p>` : ""}
-    </div>`;
+  const parte = (t, s) => s ? `<h4>${t}</h4><p>${esc(s)}</p>` : "";
+  return `<details class="detalle"><summary>Más sobre ${esc(w.titulo)}</summary>
+      ${w.descripcion.split("\n").map(p => `<p>${esc(p)}</p>`).join("")}
+      ${parte("Qué hace con tus datos", w.privacidad)}
+      ${parte("Qué necesita", w.requisitos)}
+      ${parte("Novedades", ultimaNovedad(w))}
+      ${rel ? `<p><a href="https://github.com/${esc(rel[1])}/releases/tag/${esc(rel[2])}" target="_blank" rel="noopener">Ver la descarga en GitHub</a></p>` : ""}
+    </details>`;
 }
 
-function panelFlujo(w) {
-  return w.flujograma ? `<div class="panel-flujo" hidden><div class="visor-mini"><img alt="Flujograma de ${esc(w.titulo)}" data-src="${esc(w.flujograma)}"></div>
-      <div class="barra-flujo"><span>Desplázate para ver el resto</span><button type="button" data-ampliar="${esc(w.flujograma)}" data-titulo="${esc(w.titulo)}">Ampliar ${svg("ampliar", 16)}</button></div></div>` : "";
-}
-
-function tarjeta(w, i) {
+function tarjeta(w) {
   const a = document.createElement("article");
-  a.className = "tarjeta " + (w.url || w.tipo === "app" ? "viva" : "apagada");
-  if (yaPintado) a.classList.add("sin-entrada");                    // al buscar o filtrar, las tarjetas salen sin animación
-  else a.style.animationDelay = `${Math.min(i, 4) * 50}ms`;           // la primera vez, como mucho 200 ms de espera
-  a.style.viewTransitionName = "t-" + w.id;                      // para que, al ampliar una, las demás se deslicen a su sitio
-  const icono = w.icono_img ? `<img src="${esc(w.icono_img)}" alt="" width="36" height="36" loading="lazy">` : svg(w.icono, 22);
-  a.innerHTML = `<div class="marco">
-      ${barra(w)}
-      <div class="vista">${miniatura(w)}
-        <button type="button" class="pista" aria-expanded="false" aria-controls="d-${esc(w.id)}">${svg("ampliar", 16)}<span class="t-ampliar">Ampliar</span><span class="t-reducir">Reducir</span><span class="oculto"> la vista previa de ${esc(w.titulo)}</span></button>
-      </div>
-    </div>
+  a.className = "tarjeta";
+  a.dataset.id = w.id;
+  const icono = w.icono_img ? `<img src="${esc(w.icono_img)}" alt="" width="48" height="48">` : svg(w.icono, 28);
+  a.innerHTML = `<div class="vista">${miniatura(w)}</div>
     <div class="cuerpo">
       <div class="titulo"><span class="ico${w.icono_img ? " propio" : ""}" aria-hidden="true">${icono}</span><h3>${esc(w.titulo)}</h3></div>
       <p class="resumen">${esc(w.resumen || "")}</p>
       <div class="insignia">${insignia(w)}</div>
-      ${detalle(w)}
-      <div class="acciones">
-        <div class="principales">${principal(w)}</div>
-        <div class="secundarias">${secundarias(w)}</div>
-      </div>
-      ${panelFlujo(w)}
-    </div>`;
+    </div>
+    <div class="acciones">
+      <div class="principales">${principal(w)}</div>
+      ${esBat(w) ? `<p class="aviso-bat">Se instala con un archivo .bat. <a href="#instalar-${esc(w.id)}">Qué hace y cómo abrirlo</a></p>` : ""}
+      <div class="secundarias">${secundarias(w)}</div>
+      ${w.nota_imagen ? `<p class="aviso-bat">${esc(w.nota_imagen)}</p>` : ""}
+    </div>
+    <div class="huellas">${huellas(w)}</div>
+    ${detalle(w)}`;
   return a;
 }
 
@@ -180,153 +181,64 @@ if (!matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) 
   }, 3500);
 }
 
-// Ampliar una tarjeta: clic en su marco. Pasa a ser la primera de su sección y ocupa toda la fila; las demás se recolocan debajo.
-// Otro clic en el marco (o Escape) la devuelve a su sitio.
-function conTransicion(f) {
-  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) return document.startViewTransition(f).finished.catch(() => {});      // si el navegador la salta (pestaña oculta), el cambio se hace igual
-  f(); return Promise.resolve();
-}
-function encoger(t) {
-  t.classList.remove("ampliada");
-  t.querySelector(".pista").setAttribute("aria-expanded", "false");
-  const li = t.parentElement;
-  if (li._marca) { li._marca.replaceWith(li); li._marca = null; }
-}
-function ampliar(t) {
-  const abierta = rejilla.querySelector(".tarjeta.ampliada");
-  const nueva = abierta !== t;
-  conTransicion(() => {
-    if (abierta) encoger(abierta);
-    if (!nueva) return;
-    const li = t.parentElement;
-    li._marca = document.createComment("");
-    li.replaceWith(li._marca);
-    li._marca.parentElement.prepend(li);
-    t.classList.add("ampliada");
-    t.querySelector(".pista").setAttribute("aria-expanded", "true");
-  }).then(() => { if (nueva) t.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
-}
-document.addEventListener("click", e => {
-  const m = e.target.closest(".marco");
-  if (!m || e.target.closest(".puntos")) return;
-  ampliar(m.closest(".tarjeta"));
-});
-document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || visor.classList.contains("on")) return;          // con el visor abierto, Escape solo cierra el visor
-  const t = rejilla.querySelector(".tarjeta.ampliada");
-  if (t) { ampliar(t); t.querySelector(".pista").focus(); }
+
+// Copiar una huella. Si el navegador no deja usar el portapapeles, se selecciona para copiarla a mano.
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copiar]");
+  if (!b) return;
+  try {
+    await navigator.clipboard.writeText(b.dataset.copiar);
+    b.textContent = "Copiada";
+  } catch (err) {
+    getSelection().selectAllChildren(b.previousElementSibling);
+    b.textContent = "Seleccionada";
+  }
+  setTimeout(() => { b.textContent = "Copiar"; }, 2000);
 });
 
-// Secciones en el orden en que salen. La sección y el orden de cada tarjeta vienen de webs.json («seccion», «orden»);
-// una sección que no esté aquí sale al final con su id como título.
-const SECCIONES = {
-  webs: { titulo: "Webs interactivas" },
-  apps: { titulo: "Apps (Windows y Android)",
-          nota: "Windows puede avisar al abrir un instalador porque no está firmado: pulsa «Más información» y luego «Ejecutar de todas formas»." },
-  github: { titulo: "Proyectos en GitHub" },
-};
-
-function seccion(id, lista) {
-  const s = document.createElement("section"), info = SECCIONES[id] || { titulo: id };
-  s.className = "grupo";
-  s.id = id;
-  s.setAttribute("aria-labelledby", "t-" + id);
-  s.innerHTML = `<h2 class="seccion" id="t-${esc(id)}">${esc(info.titulo)}</h2>${info.nota ? `<p class="nota">${esc(info.nota)}</p>` : ""}<ul class="rejilla"></ul>`;
-  s.querySelector("ul").append(...lista.map((w, i) => { const li = document.createElement("li"); li.append(tarjeta(w, i)); return li; }));
-  return s;
-}
-
-// Búsqueda sin tildes ni mayúsculas en título, descripción, resumen, plataforma y etiquetas; cada palabra tiene que estar.
+// En la portada salen las tarjetas con «destacada», en ese orden. Las demás siguen en webs.json (las usan las apps ya instaladas)
+// y aparecen al buscarlas por la dirección: 404.html manda aquí con ?q=…
 const normal = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const plataformas = w => ["pc", "movil"].filter(x => (w.descargas || []).some(d => plataforma(d) === x)).map(x => NOMBRE[x]);
-const FILTROS = {
-  web: w => w.tipo === "web",
-  windows: w => plataformas(w).includes("Windows"),
-  android: w => plataformas(w).includes("Android"),
-  video: w => (w.descargas || []).some(d => /\.(mp4|webm)$/i.test(d.archivo)),
-};
-let filtro = "";
-function coincide(w, palabras) {
-  const texto = normal([w.titulo, w.descripcion, w.resumen, w.tipo, ...plataformas(w), ...(w.etiquetas || [])].join(" "));
-  return palabras.every(p => texto.includes(p));
+function pintar(webs) {
+  const lista = ws => ws.map(w => { const li = document.createElement("li"); li.append(tarjeta(w)); return li; });
+  rejilla.replaceChildren(...lista(webs.filter(w => w.destacada).sort((a, b) => a.destacada - b.destacada)));
+  const h = new URLSearchParams(location.hash.includes("=") ? location.hash.slice(1) : location.search), q = (h.get("q") || "").trim();
+  if (!q) return;
+  const palabras = normal(q).split(/\s+/);
+  const ver = webs.filter(w => { const t = normal([w.titulo, w.descripcion, w.resumen, ...(w.etiquetas || [])].join(" ")); return palabras.every(p => t.includes(p)); });
+  document.getElementById("resultados").hidden = false;
+  document.getElementById("resultados-titulo").textContent = ver.length ? `Resultados de «${q}»` : `No hay nada con «${q}»`;
+  document.getElementById("resultados-lista").replaceChildren(...lista(ver));
 }
 
-// El estado va en la dirección (#q=vuelos&f=android) para poder compartirlo. Los enlaces a secciones (#apps) no lo tocan.
-function leerURL() {
-  const h = new URLSearchParams(location.hash.includes("=") ? location.hash.slice(1) : location.search);
-  if (!h.has("q") && !h.has("f")) return;
-  buscar.value = h.get("q") || "";
-  filtro = FILTROS[h.get("f")] ? h.get("f") : "";
-}
-function guardarURL() {
-  const h = new URLSearchParams();
-  if (buscar.value.trim()) h.set("q", buscar.value.trim());
-  if (filtro) h.set("f", filtro);
-  const s = h.toString();
-  if (s || location.hash.includes("=") || location.search) history.replaceState(null, "", location.pathname + (s ? "#" + s : ""));
-}
-
-function pintar() {
-  const q = buscar.value.trim(), palabras = normal(q).split(/\s+/).filter(Boolean);
-  const ver = webs.filter(w => (!filtro || FILTROS[filtro](w)) && coincide(w, palabras));
-  const grupos = {};
-  ver.forEach(w => (grupos[w.seccion] ||= []).push(w));
-  const ids = [...new Set([...Object.keys(SECCIONES), ...Object.keys(grupos)])].filter(id => grupos[id]);
-  rejilla.replaceChildren(...ids.map(id => seccion(id, grupos[id])));
-  document.querySelectorAll(".filtros button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filtro)));
-  const nombreFiltro = filtro && document.querySelector(`.filtros [data-f="${filtro}"]`).textContent;
-  vacio.hidden = ver.length > 0;
-  document.getElementById("vacio-texto").textContent = `No hay ningún proyecto${q ? ` con «${q}»` : ""}${filtro ? ` en «${nombreFiltro}»` : ""}. `
-    + "Prueba con otra palabra (por ejemplo, vuelos, Excel o notas) o mira todos.";
-  contador.textContent = q || filtro ? `${ver.length} ${ver.length === 1 ? "resultado" : "resultados"}` : `${webs.length} proyectos`;
-  guardarURL();
-  yaPintado = true;
-}
-
-// Carga webs.json. Si falla (sin red y sin copia guardada), se ven enlaces directos y un botón para reintentar.
+// Carga webs.json. Si falla (sin red y sin copia guardada), se dice y se ofrece reintentar.
 const sinDatos = document.getElementById("sin-datos");
 function cargar() {
   sinDatos.hidden = true;
   fetch("webs.json").then(r => {
     if (!r.ok) throw new Error(r.status);
-    const fecha = new Date(r.headers.get("last-modified") || NaN);       // la fecha del último cambio de webs.json
-    if (!isNaN(fecha)) document.getElementById("actualizado").textContent = `Última actualización: ${fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.`;
+    const fecha = new Date(r.headers.get("last-modified") || NaN);
+    if (!isNaN(fecha)) document.getElementById("actualizado").textContent = `Última actualización: ${fecha.toLocaleDateString("es-ES", MES)}.`;
     return r.json();
   }).then(d => {
-    document.getElementById("recuento").textContent = `${d.length} proyectos`;
-    webs = d.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    leerURL(); pintar(); pintarApps(); prioridad();
+    pintar(d);
+    const im = rejilla.querySelector(".vista img");
+    if (im) { im.loading = "eager"; im.fetchPriority = "high"; }
+    const destino = document.getElementById(location.hash.slice(1));      // las tarjetas mueven lo de abajo: se vuelve a ir al ancla
+    if (destino) destino.scrollIntoView();
   }).catch(() => { sinDatos.hidden = false; });
 }
 cargar();
 document.getElementById("reintentar").addEventListener("click", cargar);
-
-// La primera captura visible se pide antes que el resto (es la que más tarda en verse).
-function prioridad() {
-  const im = rejilla.querySelector(".vista img");
-  if (im) { im.loading = "eager"; im.fetchPriority = "high"; }
-}
-buscar.addEventListener("input", pintar);
-addEventListener("hashchange", () => { if (location.hash.includes("=")) { leerURL(); pintar(); } });
-document.querySelector(".filtros").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (b) { filtro = b.dataset.f; pintar(); }
-});
-document.getElementById("ver-todo").addEventListener("click", () => { buscar.value = ""; filtro = ""; pintar(); buscar.focus(); });
-document.addEventListener("keydown", e => {          // «/» lleva al buscador
-  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("input, textarea, select, [contenteditable]")) {
-    e.preventDefault();
-    buscar.focus();
-  }
-});
 
 // Tema: automático (el del sistema), claro u oscuro. Se recuerda lo que se elija; index.html lo aplica antes de pintar.
 const raiz = document.documentElement, botonTema = document.getElementById("tema");
 const TEMAS = { "": "Auto", claro: "Claro", oscuro: "Oscuro" };
 function ponerTema(t) {
   if (t) raiz.dataset.tema = t; else delete raiz.dataset.tema;
+  capturasDelTema();
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => {          // la barra del navegador del móvil sigue al tema
-    m.content = (t ? t === "oscuro" : m.media.includes("dark")) ? "#0e1320" : "#f4f6fb";
+    m.content = (t ? t === "oscuro" : m.media.includes("dark")) ? "#1d1613" : "#fdf6ee";
   });
   botonTema.querySelector("span:last-child").textContent = TEMAS[t];
 }
@@ -340,35 +252,9 @@ botonTema.addEventListener("click", () => {
   try { if (t) localStorage.setItem("tema", t); else localStorage.removeItem("tema"); } catch (e) { /* sin almacenamiento: no pasa nada */ }
 });
 
-// ---- sección «Instálame»: botón de instalar el portal, ayuda según el aparato y una ficha por cada web instalable
-function pintarApps() {
-  const lista = document.getElementById("inst-apps");
-  const propio = { titulo: "Este portal", instalar: "inicio/", icono_app: "icon-192.png" };       // el portal se instala desde inicio/
-  lista.replaceChildren(...[propio, ...webs.filter(w => w.instalar)].map(w => {
-    const li = document.createElement("li");
-    li.innerHTML = `<a class="inst-app" href="${esc(w.instalar)}">
-      <img src="${esc(w.icono_app)}" alt="" width="48" height="48" loading="lazy">
-      <span><strong>${esc(w.titulo)}</strong><small>Abrir e instalar</small></span>${svg("flecha", 18)}</a>`;
-    return li;
-  }));
-}
-
-function pintarInstalar() {
-  const I = window.Instalar;
-  document.getElementById("instalar").hidden = I.instalada;       // dentro de la app instalada no tiene sentido (y la ficha del portal se abriría a sí misma)
-  document.getElementById("pasos-ios").classList.toggle("resalta", I.ios);
-  document.getElementById("pasos-android").classList.toggle("resalta", !I.ios && !I.instalada);
-  document.getElementById("inst-estado").textContent = I.instalada ? "Ya estás usando el portal como app."
-    : "Pulsa una ficha: se abre la página de esa web con su botón para instalarla.";
-}
-pintarInstalar();
-const instDetalles = document.getElementById("inst-detalles");
-if (matchMedia("(pointer: coarse)").matches) instDetalles.open = true;
-document.querySelector('.secciones a[href="#instalar"]').addEventListener("click", () => { instDetalles.open = true; });
-
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-// ---- flujogramas de las apps de escritorio: se despliegan en la tarjeta y se amplían en un visor con zoom y arrastre
+// ---- esquemas: se abren en un visor con zoom y arrastre
 const visor = document.getElementById("visor"), lienzo = document.getElementById("visor-lienzo"), vimg = document.getElementById("visor-img");
 let zk = 1, zx = 0, zy = 0, zmin = 1, volver = null;
 const colocar = () => { vimg.style.transform = `translate(${zx}px,${zy}px) scale(${zk})`; };
@@ -383,9 +269,9 @@ function zoom(f, cx = lienzo.clientWidth / 2, cy = lienzo.clientHeight / 2) {
 }
 function abrirVisor(url, titulo, opener) {
   volver = opener;
-  document.getElementById("visor-titulo").textContent = "Flujograma · " + titulo;
+  document.getElementById("visor-titulo").textContent = "Esquema · " + titulo;
   document.getElementById("visor-abrir").href = url;
-  vimg.alt = "Flujograma de " + titulo;
+  vimg.alt = "Esquema de " + titulo;
   visor.classList.add("on"); document.body.style.overflow = "hidden";
   document.querySelectorAll("body > :not(#visor)").forEach(el => { el.inert = true; });
   if (vimg.getAttribute("src") === url && vimg.complete) ajustar();
@@ -399,17 +285,6 @@ function cerrarVisor() {
   if (volver) volver.focus();
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-panel]");       // flujograma o guía rápida: en cada tarjeta se ve un solo panel a la vez
-  if (b) {
-    const cuerpo = b.closest(".cuerpo"), abre = b.getAttribute("aria-expanded") !== "true";
-    cuerpo.querySelectorAll("[data-panel]").forEach(x => x.setAttribute("aria-expanded", "false"));
-    cuerpo.querySelectorAll(".panel-flujo").forEach(p => { p.hidden = true; });
-    if (abre) {
-      b.setAttribute("aria-expanded", "true");
-      const panel = cuerpo.querySelector(".panel-" + b.dataset.panel); panel.hidden = false;
-      const im = panel.querySelector("img[data-src]"); if (im && !im.getAttribute("src")) im.src = im.dataset.src;       // el SVG se descarga al desplegar por primera vez
-    }
-  }
   const a = e.target.closest("[data-ampliar]");
   if (a) abrirVisor(a.dataset.ampliar, a.dataset.titulo, a);
 });

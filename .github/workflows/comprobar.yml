@@ -1,0 +1,31 @@
+name: Comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: windows-latest          # lleva Edge y gh, que es lo que usan las pruebas
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install websocket-client==1.8.0
+      - name: Ficheros, Releases, huellas y prueba de humo
+        run: python herramientas/comprobar.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Documentación
+        if: always()
+        run: python tests/test_documentacion.py

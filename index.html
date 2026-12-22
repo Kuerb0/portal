@@ -1,26 +1,29 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario · webs y apps gratuitas</title>
-<meta name="description" content="Webs y apps gratuitas de Mario para comparar viajes, planificar tus finanzas y aprender estadística, en el navegador, Windows y Android.">
-<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1320" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mario Espinosa · Proyectos</title>
+<meta name="description" content="Proyectos de Mario Espinosa: un visualizador de datos, un comparador de viajes y dos apps de Windows para quien trabaja con Claude Code.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://kuerb0.github.io/portal/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mario · webs y apps gratuitas">
+<meta property="og:title" content="Mario Espinosa · Proyectos">
 <meta property="og:url" content="https://kuerb0.github.io/portal/">
 <meta property="og:locale" content="es_ES">
-<meta property="og:description" content="Webs y apps gratuitas de Mario para comparar viajes, planificar tus finanzas y aprender estadística, en el navegador, Windows y Android.">
+<meta property="og:description" content="Proyectos de Mario Espinosa: un visualizador de datos, un comparador de viajes y dos apps de Windows para quien trabaja con Claude Code.">
 <meta property="og:image" content="https://kuerb0.github.io/portal/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mario: webs y apps gratuitas para viajar, ahorrar y aprender estadística">
+<meta property="og:image:alt" content="Mario Espinosa. Sin datos, solo eres otra persona más dando su opinión.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fdf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1613" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="estilo.css">
-<script>try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch (e) {}</script>
+<script src="tema.js"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -29,96 +32,99 @@
   <button id="tema" class="tema" type="button" title="Automático, claro u oscuro">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18V4c4.41 0 8 3.59 8 8s-3.59 8-8 8z"/></svg><span class="oculto">Tema: </span><span>Auto</span>
   </button>
-  <a class="perfil" href="https://github.com/Kuerb0" target="_blank" rel="noopener" aria-label="Perfil de GitHub">
-    <img class="avatar" src="https://github.com/Kuerb0.png?size=200" alt="Foto de perfil" width="104" height="104" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'avatar sin',textContent:'M'}))">
+  <a class="perfil" href="https://github.com/Kuerb0" target="_blank" rel="noopener" aria-label="Perfil de Mario Espinosa en GitHub">
+    <picture><source srcset="img/perfil.webp" type="image/webp"><img class="avatar" src="img/perfil.jpg" alt="" width="96" height="96"></picture>
   </a>
-  <h1>Mario</h1>
+  <h1>Mario Espinosa</h1>
   <p class="lema">Sin datos, solo eres otra persona más dando su opinión.</p>
-  <p class="que-es">Webs y apps gratuitas para viajar, ahorrar y aprender estadística. Las apps guardan tus datos en tu equipo. <span id="recuento">12 proyectos</span>.</p>
-  <p class="enlaces"><a href="https://github.com/Kuerb0" target="_blank" rel="noopener">GitHub · Kuerb0</a></p>
   <nav class="secciones" aria-label="Secciones">
-    <a href="#webs">Webs</a><a href="#apps">Apps</a><a href="#github">GitHub</a><a href="#instalar">Instálame</a>
+    <a href="#proyectos">Proyectos</a><a href="#instalar">Instalar un .bat</a><a href="#huella">Comprobar una descarga</a><a href="https://github.com/Kuerb0" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
 
 <main id="contenido" tabindex="-1">
-  <div class="barra-buscar">
-    <div class="buscador">
-      <input id="buscar" type="search" placeholder="Buscar: vuelos, Excel, notas…" aria-label="Buscar proyectos" aria-keyshortcuts="/">
-      <kbd aria-hidden="true">/</kbd>
-    </div>
-    <div class="filtros" role="group" aria-label="Filtrar">
-      <button type="button" data-f="" aria-pressed="true">Todo</button><button type="button" data-f="web" aria-pressed="false">Web</button><button type="button" data-f="windows" aria-pressed="false">Windows</button><button type="button" data-f="android" aria-pressed="false">Android</button><button type="button" data-f="video" aria-pressed="false">Con vídeo</button>
-    </div>
-    <p id="contador" class="contador" aria-live="polite">12 proyectos</p>
-  </div>
-  <div id="rejilla" class="grupos"></div>
-  <noscript><style>#sin-datos{display:block!important}#sin-datos-texto,#reintentar{display:none}</style>
-    <p class="sin-datos">Sin JavaScript no se pueden mostrar las tarjetas. Estos son los enlaces directos:</p></noscript>
-  <div id="sin-datos" class="sin-datos" hidden>
-    <p id="sin-datos-texto">No se han podido cargar los proyectos. Comprueba la conexión y vuelve a intentarlo, o entra directamente:</p>
-    <button type="button" id="reintentar" class="boton prin">Volver a intentarlo</button>
-    <ul>
-      <li><a href="https://kuerb0-viajes-pyapp-web-iufxrb.streamlit.app/">Vuelos, hoteles y trenes</a></li>
-      <li><a href="https://planificador-financiero-ebptettnct3wpthqbtssct.streamlit.app/">Finanzas personales</a></li>
-      <li><a href="https://kuerb0.github.io/comidas/">Comidas</a></li>
-      <li><a href="https://github.com/Kuerb0">Las apps y su código, en GitHub</a></li>
-    </ul>
-  </div>
-  <div id="vacio" class="vacio" hidden><p id="vacio-texto"></p><button type="button" id="ver-todo" class="boton sec">Ver todos los proyectos</button></div>
+  <section id="resultados" class="bloque" aria-labelledby="resultados-titulo" hidden>
+    <h2 id="resultados-titulo">Resultados</h2>
+    <ul id="resultados-lista" class="rejilla"></ul>
+    <p><a href="./">Quitar la búsqueda</a></p>
+  </section>
 
-  <section id="instalar" class="instalar" aria-labelledby="t-instalar">
-    <details id="inst-detalles">
-    <summary><h2 id="t-instalar" class="seccion">Instálame en el móvil</h2></summary>
-    <div class="inst-cabeza">
-      <div>
-        <p class="inst-intro">Las webs y este portal se instalan desde el navegador y se abren como una app, a pantalla completa y sin barra. Las apps de Android se descargan aparte, como archivo APK, con el botón «Android» de su tarjeta.</p>
-        <p id="inst-estado" class="inst-estado"></p>
-      </div>
-      <figure class="inst-qr"><img src="img/qr-portal.svg" alt="Código QR con la dirección del portal" width="132" height="132"><figcaption>¿Estás en el ordenador? Escanéalo con el móvil para abrir el portal allí.</figcaption></figure>
+  <section id="proyectos" class="bloque" aria-labelledby="proyectos-titulo">
+    <h2 id="proyectos-titulo">Proyectos</h2>
+    <ul id="rejilla" class="rejilla"></ul>
+    <div id="sin-datos" class="sin-datos" hidden>
+      <p>No se han podido cargar los proyectos. Comprueba la conexión y vuelve a intentarlo.</p>
+      <button type="button" id="reintentar" class="boton prin">Volver a intentarlo</button>
+      <p><a href="https://github.com/Kuerb0/descargas/releases">Ver las descargas en GitHub</a></p>
     </div>
-    <div class="inst-pasos">
-      <div id="pasos-android">
-        <h3>Android (Chrome)</h3>
-        <ol>
-          <li>Abre la web en Chrome.</li>
-          <li>Pulsa el menú <strong>⋮</strong> de arriba a la derecha.</li>
-          <li>Elige <strong>Instalar aplicación</strong> (o «Añadir a la pantalla de inicio»).</li>
-        </ol>
-      </div>
-      <div id="pasos-ios">
-        <h3>iPhone (Safari)</h3>
-        <ol>
-          <li>Abre la web en Safari.</li>
-          <li>Pulsa <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
-          <li>Elige <strong>Añadir a pantalla de inicio</strong> y luego <strong>Añadir</strong>.</li>
-        </ol>
-      </div>
+    <noscript><p class="sin-datos">Las tarjetas necesitan JavaScript. Sin él, tienes <a href="https://github.com/Kuerb0/descargas/releases">las descargas en GitHub</a> y <a href="vuelos/">Viajes en versión web</a>.</p></noscript>
+  </section>
+
+  <section id="instalar" class="bloque texto" aria-labelledby="instalar-titulo">
+    <h2 id="instalar-titulo">Cómo se instala un .bat</h2>
+    <p>Clawd y Consumo no se instalan con un .exe, sino con un <strong>.bat</strong>: un archivo con órdenes que Windows ejecuta una tras otra. Una orden puede hacer en tu PC lo mismo que tú, así que abre solo los .bat de alguien en quien confíes. Las órdenes se pueden leer antes: clic derecho, «Editar» o «Abrir con», Bloc de notas.</p>
+    <ol>
+      <li><strong>Descarga el archivo</strong> desde su tarjeta. El navegador puede avisar de que es un tipo de archivo poco habitual.</li>
+      <li><strong>Comprueba su huella</strong> como se explica <a href="#huella">más abajo</a>. Si no coincide, bórralo.</li>
+      <li><strong>Ábrelo con doble clic.</strong> No está firmado, así que Windows puede mostrar «Windows protegió su PC». Si la huella coincide y quieres seguir, pulsa «Más información» y «Ejecutar de todas formas».</li>
+      <li><strong>Espera sin cerrar la ventana negra.</strong> Va diciendo lo que hace y avisa al terminar.</li>
+    </ol>
+    <div class="dos">
+      <article id="instalar-clawd" data-id="clawd">
+        <h3>Qué hace el de Clawd</h3>
+        <ul>
+          <li>Lleva todo dentro. Instala Clawd en la carpeta <code>Clawd</code> de tu usuario.</li>
+          <li>Necesita Python. Si no lo tienes, intenta instalarlo con <code>winget</code>, el instalador de Windows. También instala Pillow, una biblioteca de imágenes.</li>
+          <li>Crea un acceso directo en el escritorio y, si lo eliges, arranca con Windows.</li>
+          <li>Guarda la versión anterior y vuelve a ella si la nueva no arranca.</li>
+        </ul>
+        <p><strong>Para quitarlo:</strong> cierra los Clawd, borra la carpeta <code>Clawd</code> y el acceso directo del escritorio. Si arrancaba con Windows, desactiva «Claude Pets» en Configuración, Aplicaciones, Inicio.</p>
+      </article>
+      <article id="instalar-consumo" data-id="consumo">
+        <h3>Qué hace el de Consumo</h3>
+        <ul>
+          <li>Descarga <code>Consumo.exe</code> de GitHub y no lo instala si la huella de lo descargado no coincide.</li>
+          <li>Lo instala en <code>%LOCALAPPDATA%\Consumo</code> y lo hace arrancar con Windows.</li>
+          <li>Añade a Claude Code el complemento <code>uso-consumo</code>, que lee cuánto llevas gastado.</li>
+          <li>Vuelve a la versión anterior si la nueva no arranca.</li>
+        </ul>
+        <p>Al acabar, cierra Claude del todo, ábrelo y escribe un mensaje en una sesión de Code.</p>
+        <p><strong>Para quitarlo:</strong> cierra Consumo, ejecuta <code>claude plugin uninstall uso-consumo@consumo-mods</code> en una terminal, borra la carpeta de arriba y quita su acceso directo de la carpeta de inicio (teclas Windows + R, <code>shell:startup</code>).</p>
+      </article>
     </div>
-    <h3 class="inst-sub">Instala cada web (y este portal) como una app</h3>
-    <ul id="inst-apps" class="inst-apps"></ul>
-    </details>
+  </section>
+
+  <section id="huella" class="bloque texto" aria-labelledby="huella-titulo">
+    <h2 id="huella-titulo">Comprobar una descarga</h2>
+    <p>La huella SHA-256 es un código que sale del contenido del archivo: si cambia un solo byte, cambia la huella. La de cada descarga está en su tarjeta.</p>
+    <ol>
+      <li>Abre la carpeta de descargas, haz clic derecho en un hueco y elige «Abrir en Terminal».</li>
+      <li>Escribe esto con el nombre de tu archivo:
+        <pre><code>Get-FileHash .\NombreDelArchivo.bat</code></pre></li>
+      <li>Compara el resultado con la huella de la tarjeta. Da igual que salga en mayúsculas.</li>
+    </ol>
+    <p>Si coincide, tienes el mismo archivo que publiqué. Eso no demuestra que el programa sea inofensivo: solo que nadie lo ha cambiado por el camino. Ningún instalador de Windows de esta página está firmado, tampoco el de Viajes.</p>
   </section>
 </main>
 
 <footer class="pie">
-  <p>Código e instaladores en <a href="https://github.com/Kuerb0" target="_blank" rel="noopener">GitHub (Kuerb0)</a>. ¿Algo no funciona? <a href="https://github.com/Kuerb0/portal/issues" target="_blank" rel="noopener">Avísame en GitHub</a>. <a href="guias/">Todas las guías en PDF</a>.</p>
-  <p>El Calendario es software libre (GPL-3.0); la licencia de cada proyecto está en su repositorio.</p>
+  <p><a href="https://github.com/Kuerb0/descargas/releases">Todas las descargas</a> · <a href="guias/">Guías en PDF</a> · <a href="inicio/">Instalar esta web como app</a> · <a href="https://github.com/Kuerb0/portal/issues">Avisar de un fallo</a></p>
   <p id="actualizado"></p>
 </footer>
+
 <div class="visor-modal" id="visor" role="dialog" aria-modal="true" aria-labelledby="visor-titulo">
   <header>
-    <h2 id="visor-titulo">Flujograma</h2>
+    <h2 id="visor-titulo">Esquema</h2>
     <button class="btn" id="visor-menos" type="button" title="Alejar" aria-label="Alejar">−</button>
     <button class="btn" id="visor-mas" type="button" title="Acercar" aria-label="Acercar">+</button>
     <button class="btn" id="visor-ajustar" type="button" title="Ajustar a la ventana">Ajustar</button>
-    <a class="btn" id="visor-abrir" href="#" target="_blank" rel="noopener" title="Abrir el SVG en una pestaña">Abrir SVG</a>
+    <a class="btn" id="visor-abrir" href="#" target="_blank" rel="noopener" title="Abrir en otra pestaña">Abrir aparte</a>
     <button class="btn" id="visor-cerrar" type="button" title="Cerrar (Esc)" aria-label="Cerrar">✕</button>
   </header>
   <div class="lienzo" id="visor-lienzo"><img id="visor-img" alt="" draggable="false"></div>
   <footer>Rueda del ratón o +/− para ampliar · arrastra para moverte · Esc para cerrar</footer>
 </div>
-<script src="instalar.js"></script>
+
 <script src="portal.js"></script>
 <script src="fondo.js"></script>
 </body>

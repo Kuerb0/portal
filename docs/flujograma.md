@@ -8,7 +8,7 @@ flowchart LR
     I[index.html] --> P[portal.js]
     P -->|fetch| W[webs.json]
     W --> T[tarjetas]
-    P --> B[buscador y filtros]
+    P -->|"?q="| B[resultados de búsqueda]
     E[estilo.css] --> T
     F[fondo.js] --> I
 ```
@@ -16,12 +16,13 @@ flowchart LR
 ## 2. Cambiar una tarjeta
 ```mermaid
 flowchart TD
-    R[release de una app] --> G[gh release view: bytes]
+    R[release de una app] --> G[gh release view: bytes y huella]
     G --> J[editar webs.json]
     J --> C[comprobar.py]
     C -->|falla| J
     C -->|bien| PU[commit y push a main]
     PU --> PG[GitHub Pages]
+    PU --> CI[GitHub Actions: comprobar.py]
 ```
 
 ## 3. Guías y esquemas

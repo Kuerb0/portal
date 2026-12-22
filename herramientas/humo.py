@@ -2,24 +2,26 @@
 
 Sirve la carpeta en local, carga la página en varias vistas (ancho, tema, movimiento reducido), guarda una captura
 de página entera de cada una en herramientas/capturas/<etiqueta>/ y comprueba lo básico:
-sin desbordamiento horizontal, 14 tarjetas, ningún botón partido o cortado, filas alineadas, la sección «Instálame» con borde y el visor de flujogramas oculto.
+sin desbordamiento horizontal, 4 tarjetas, ningún botón partido o cortado, filas alineadas, el visor de flujogramas oculto
+y que ni la CSP ni un fallo de JavaScript dejen errores en ninguna página.
 
     python herramientas/humo.py [etiqueta]        # etiqueta por defecto: «ultima»
 
 Sale con código 1 si alguna comprobación falla. Hace falta Edge y websocket-client (los mismos que guias/construir.py).
 """
 import base64
-import socket
-import subprocess
 import sys
+import threading
 import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "guias"))
 from construir import Edge  # noqa: E402
 
-TARJETAS = 14
+TARJETAS = 4
 VISTAS = [  # nombre, ancho, alto, tema, movimiento reducido, móvil (táctil)
     ("1400-oscuro", 1400, 900, "dark", False, False),
     ("1400-claro", 1400, 900, "light", False, False),
@@ -29,18 +31,28 @@ VISTAS = [  # nombre, ancho, alto, tema, movimiento reducido, móvil (táctil)
 ]
 
 PREPARAR = """(() => {
-  const s = document.createElement('style');
-  s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
-  document.head.append(s);
+  const s = new CSSStyleSheet();          // un <style> lo pararía la CSP
+  s.replaceSync('*,*::before,*::after{animation:none!important;transition:none!important}');
+  document.adoptedStyleSheets = [s];
   document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager');
 })()"""
 
+# Páginas que además se abren solo para ver que no dan errores.
+OTRAS = ("inicio/", "vuelos/", "finanzas/", "guias/", "404.html")
+
+# Se instala antes que nada en cada página y apunta los fallos de JavaScript, de carga y de CSP.
+VIGILAR = """(() => {
+  const f = window.__fallos = [];
+  addEventListener('securitypolicyviolation', e => f.push('CSP ' + e.violatedDirective + ': ' + (e.blockedURI || 'en línea')));
+  addEventListener('unhandledrejection', e => f.push('promesa: ' + e.reason));
+  addEventListener('error', e => f.push(e.message || 'no carga ' + (e.target.currentSrc || e.target.src || e.target.href)), true);
+})()"""
+
 COMPROBAR = """(() => {
-  const ins = document.querySelector('.instalar'), vis = document.querySelector('.visor-modal');
+  const vis = document.querySelector('.visor-modal');
   return {
     desborde: document.documentElement.scrollWidth - innerWidth,
     tarjetas: document.querySelectorAll('.tarjeta').length,
-    instalar_borde: ins ? (ins.hidden || parseFloat(getComputedStyle(ins).borderTopWidth) > 0) : true,
     visor_oculto: !vis || getComputedStyle(vis).display === 'none',
     alto: document.documentElement.scrollHeight,
     botones_rotos: [...document.querySelectorAll('.boton')].filter(b => b.scrollWidth > b.clientWidth + 1 ||
@@ -49,7 +61,7 @@ COMPROBAR = """(() => {
           const r = document.createRange(); r.selectNodeContents(t);
           return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1;
         })))
-      .map(b => b.closest('.tarjeta').querySelector('h3').textContent + ': ' + b.textContent.trim()),
+      .map(b => (b.closest('.tarjeta')?.querySelector('h3').textContent ?? 'fuera de las tarjetas') + ': ' + b.textContent.trim()),
     desalineadas: (() => {          // en cada fila, título, resumen, insignia y acciones a la misma altura
       const filas = {};
       document.querySelectorAll('.tarjeta:not(.ampliada)').forEach(t => (filas[Math.round(t.offsetTop)] ||= []).push(t));
@@ -61,10 +73,21 @@ COMPROBAR = """(() => {
 })()"""
 
 
-def puerto_libre():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+class Pagina(SimpleHTTPRequestHandler):
+    """Sirve el portal bajo /portal/, como GitHub Pages."""
+
+    def translate_path(self, ruta):
+        return super().translate_path(ruta.removeprefix("/portal"))
+
+    def log_message(self, *a):
+        pass
+
+
+class Servidor(ThreadingHTTPServer):
+    request_queue_size = 64          # con 5, lo normal en Python, Edge se queda sin alguna imagen
+
+    def handle_error(self, *a):       # Edge corta conexiones al cambiar de página: no es un fallo
+        pass
 
 
 def valor(edge, js):
@@ -84,20 +107,21 @@ def main():
     etiqueta = sys.argv[1] if len(sys.argv) > 1 else "ultima"
     salida = RAIZ / "herramientas" / "capturas" / etiqueta
     salida.mkdir(parents=True, exist_ok=True)
-    puerto = puerto_libre()
-    servidor = subprocess.Popen([sys.executable, "-m", "http.server", str(puerto), "--bind", "127.0.0.1"], cwd=RAIZ,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    servidor = Servidor(("127.0.0.1", 0), partial(Pagina, directory=str(RAIZ)))
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{servidor.server_port}/portal/"
     edge = Edge()
     fallos = []
     try:
         edge.cmd("Page.enable")
+        edge.cmd("Page.addScriptToEvaluateOnNewDocument", source=VIGILAR)
         for nombre, ancho, alto, tema, reducido, movil in VISTAS:
             edge.cmd("Emulation.setDeviceMetricsOverride", width=ancho, height=alto, deviceScaleFactor=1, mobile=movil)
             edge.cmd("Emulation.setTouchEmulationEnabled", enabled=movil, maxTouchPoints=5 if movil else 1)
             edge.cmd("Emulation.setEmulatedMedia", features=[
                 {"name": "prefers-color-scheme", "value": tema},
                 {"name": "prefers-reduced-motion", "value": "reduce" if reducido else "no-preference"}])
-            edge.cmd("Page.navigate", url=f"http://127.0.0.1:{puerto}/")
+            edge.cmd("Page.navigate", url=base)
             time.sleep(0.3)
             esperar(edge, "document.readyState === 'complete' && document.querySelectorAll('.tarjeta').length > 0")
             valor(edge, PREPARAR)
@@ -105,7 +129,7 @@ def main():
             time.sleep(0.4)
             r = valor(edge, COMPROBAR)
             mal = [k for k, ok in [("desborde horizontal", r["desborde"] <= 0), (f"{r['tarjetas']} tarjetas", r["tarjetas"] == TARJETAS),
-                                   ("«Instálame» sin borde", r["instalar_borde"]), ("visor visible", r["visor_oculto"]),
+                                   ("visor visible", r["visor_oculto"]),
                                    (f"botones partidos o cortados: {r['botones_rotos']}", not r["botones_rotos"]),
                                    (f"filas desalineadas: {r['desalineadas']}", not r["desalineadas"])] if not ok]
             fallos += [f"{nombre}: {m}" for m in mal]
@@ -119,10 +143,21 @@ def main():
                 delete document.documentElement.dataset.tema; localStorage.removeItem('tema'); return cambia; })()"""):
                 mal.append("el botón de tema no cambia los colores")
                 fallos.append(f"{nombre}: el botón de tema no cambia los colores")
+            if errores := valor(edge, "window.__fallos"):
+                mal += errores
+                fallos += [f"{nombre}: {e}" for e in errores]
             print(f"{nombre}: {'bien' if not mal else ', '.join(mal)}")
+        for pagina in OTRAS:
+            edge.cmd("Page.navigate", url=base + pagina)
+            time.sleep(0.3)
+            esperar(edge, "document.readyState === 'complete'")
+            time.sleep(1)
+            errores = valor(edge, "window.__fallos") or []
+            fallos += [f"{pagina}: {e}" for e in errores]
+            print(f"{pagina}: {'bien' if not errores else ', '.join(errores)}")
     finally:
         edge.cerrar()
-        servidor.terminate()
+        servidor.shutdown()
     print(f"Capturas en {salida}")
     if fallos:
         print("FALLA:\n  " + "\n  ".join(fallos))

@@ -2,11 +2,10 @@
 
     python herramientas/og.py
 
-Monta una página con el cuervo, el título y cuatro capturas, y la fotografía con Edge sin ventana (como guias/construir.py).
-Volver a hacerla si cambian las capturas o el número de proyectos.
+Monta una página con la foto de perfil, el nombre, el lema y cuatro capturas, y la fotografía con Edge sin ventana (como guias/construir.py).
+Volver a hacerla si cambian el nombre, el lema o las capturas.
 """
 import base64
-import json
 import sys
 import tempfile
 import time
@@ -16,25 +15,23 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "guias"))
 from construir import Edge  # noqa: E402
 
-CAPTURAS = ["img/galeria/viajes-app-1.jpg", "img/galeria/estadistica-app-1.jpg", "img/calendario.jpg", "img/post-it.jpg"]
+CAPTURAS = ["img/galeria/visualizador-1.jpg", "img/galeria/viajes-buscador-claro.jpg", "img/clawd.jpg", "img/consumo.jpg"]
 
 
 def main():
-    n = len(json.loads((RAIZ / "webs.json").read_text(encoding="utf-8")))
     url = lambda r: (RAIZ / r).as_uri()
     html = f"""<!doctype html><meta charset="utf-8"><style>
-  body{{margin:0;width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#e8ecf5;
-       background:radial-gradient(60% 70% at 15% 20%,rgba(123,155,240,.22),transparent 70%),#0e1320;display:flex;align-items:center;gap:48px;padding:0 56px;box-sizing:border-box}}
+  body{{margin:0;width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#33241c;
+       background:radial-gradient(60% 70% at 15% 20%,rgba(255,150,90,.25),transparent 70%),#fdf6ee;display:flex;align-items:center;gap:48px;padding:0 56px;box-sizing:border-box}}
   .texto{{flex:0 0 470px}}
-  img.cuervo{{width:120px;height:120px;border-radius:50%;border:4px solid #7b9bf0}}
+  img.cuervo{{width:120px;height:120px;border-radius:50%;border:4px solid #fff}}
   h1{{margin:22px 0 10px;font-size:64px;letter-spacing:-1px;line-height:1}}
-  p{{margin:0;font-size:28px;line-height:1.35;color:#c3cbe0}}
-  .n{{margin-top:22px;font-size:22px;color:#7b9bf0;font-weight:700}}
+  p{{margin:0;font-size:28px;line-height:1.35;color:#6a5448}}
   .capturas{{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px}}
-  .capturas img{{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left;border-radius:12px;border:1px solid #34405e;box-shadow:0 10px 30px rgba(0,0,0,.45)}}
+  .capturas img{{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left;border-radius:12px;border:1px solid #ead9c8;box-shadow:0 10px 30px rgba(90,50,20,.22)}}
 </style>
-<div class="texto"><img class="cuervo" src="{url('icon-512.png')}" alt=""><h1>Mario</h1>
-<p>Webs y apps gratuitas para viajar, ahorrar y aprender estadística</p><p class="n">{n} proyectos · Windows, Android y web</p></div>
+<div class="texto"><img class="cuervo" src="{url('img/perfil.jpg')}" alt=""><h1>Mario Espinosa</h1>
+<p>Sin datos, solo eres otra persona más dando su opinión.</p></div>
 <div class="capturas">{"".join(f'<img src="{url(c)}" alt="">' for c in CAPTURAS)}</div>"""
     tmp = Path(tempfile.mkdtemp()) / "og.html"
     tmp.write_text(html, encoding="utf-8")

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qW5SGt/36YriCRLPNpOFzPGpooyutMWZi7MRckbp0H8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mario · webs</title>
 <meta name="description" content="Mis webs interactivas y proyectos.">
@@ -46,7 +47,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <div id="sin-red" class="centro" hidden role="alert">
   <img src="icon-192.png" alt="" width="84" height="84">
   <p><strong>Sin conexión</strong></p>
-  <p class="suave">Vuelos necesita internet para funcionar. Conéctate y vuelve a intentarlo.</p>
+  <p class="suave">Esta página necesita internet para funcionar. Conéctate y vuelve a intentarlo.</p>
   <button id="reintentar" type="button">Reintentar</button>
 </div>
 

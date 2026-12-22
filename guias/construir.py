@@ -19,8 +19,6 @@ import time
 import urllib.request
 from pathlib import Path
 
-import fitz          # PyMuPDF: buscar en qué página cae cada título
-import markdown
 import websocket
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -85,6 +83,7 @@ def leer(id_):
 
 
 def a_html(cuerpo):
+    import markdown      # aquí y no arriba: humo.py solo usa Edge y no necesita ni markdown ni PyMuPDF
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "attr_list"])
     h = md.convert(cuerpo)
     # una imagen sola en su línea -> figura con pie
@@ -185,6 +184,7 @@ class Edge:
 
 def paginas_de(pdf, lista, saltar):
     """Página (1, 2…) en la que aparece cada título, buscando a partir de la del índice."""
+    import fitz          # PyMuPDF: buscar en qué página cae cada título
     doc = fitz.open(pdf)
     res, desde = {}, saltar
     n2 = 0
@@ -201,6 +201,7 @@ def paginas_de(pdf, lista, saltar):
 
 
 def construir(id_, edge):
+    import fitz          # PyMuPDF: buscar en qué página cae cada título
     meta, cuerpo = leer(id_)
     h = a_html(cuerpo)
     lista, h = titulos(h)
@@ -222,6 +223,7 @@ def construir(id_, edge):
 
 def indice():
     """guias/index.html: la lista de las guías, en el orden del portal, con su número de páginas y su tamaño."""
+    import fitz          # PyMuPDF: buscar en qué página cae cada título
     webs = sorted(json.loads((RAIZ / "webs.json").read_text(encoding="utf-8")), key=lambda w: w.get("orden", 0))
     filas = []
     for w in webs:
@@ -235,9 +237,10 @@ def indice():
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guías en PDF · Mario</title>
-<meta name="description" content="Las guías completas en PDF de las webs y apps del portal de Mario.">
+<title>Guías en PDF · Mario Espinosa</title>
+<meta name="description" content="Las guías completas en PDF de las webs y apps de Mario Espinosa.">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="stylesheet" href="../estilo.css">
 </head>
