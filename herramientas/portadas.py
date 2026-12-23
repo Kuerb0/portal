@@ -19,8 +19,8 @@ from construir import Edge  # noqa: E402
 PORTADAS = [
     ("visualizador", "visualizador", "Visualizador de datos", "ETL, visualización y modelación automática", "visualizador-paso-2", "#8f1018"),
     ("viajes", "viajes", "Viajes", "Presupuesta todo tu viaje, todo en un mismo sitio", "viajes-hoteles-claro", "#1c4f9f"),
-    ("clawd", "clawd", "Clawd", "Un muñeco por cada chat", "clawd-paso-2", "#94401f"),
-    ("consumo", "consumo", "Consumo", "Cuánto queda de la semana", "consumo-paso-2", "#12604a"),
+    ("clawd", "clawd", "Clawd", "Todos los chats de Claude, a la vista", "clawd-tres", "#94401f"),
+    ("consumo", "consumo", "Consumo", "Saber si llegas al final de la semana", "consumo-ritmo", "#12604a"),
 ]
 
 

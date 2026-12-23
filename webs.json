@@ -535,7 +535,7 @@
       "Cómo funciona, en cuatro pasos.",
       "1. Aparece un muñeco por cada chat abierto, con el nombre de su proyecto.",
       "2. Mientras el chat trabaja, el muñeco también: aquí, delante del ordenador.",
-      "3. Cuando el chat necesita algo, sale un aviso junto al muñeco.",
+      "3. Cuando el chat termina y te toca a ti, sale un «!» junto al muñeco.",
       "4. El muñeco crece según los tokens que lleva gastados el chat."
     ],
     "imagenes": [
