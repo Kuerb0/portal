@@ -67,9 +67,11 @@ function miniatura(w) {
     const oscuro = (w.imagenes_oscuro || [])[k], s = oscuro && seVeOscuro() ? oscuro : claro;
     return `<picture><source srcset="${esc(webp(s))}" type="image/webp"><img${extra}${oscuro ? ` data-claro="${esc(claro)}" data-oscuro="${esc(oscuro)}"` : ""} src="${esc(s)}" alt="Captura${fotos.length > 1 ? " " + (k + 1) : ""} de ${esc(w.titulo)}" width="640" height="360" loading="lazy" decoding="async"></picture>`;
   };
-  if (fotos.length > 1) return `<div class="galeria">${fotos.map((s, k) => img(s, k, ` class="${k ? "" : "on"}"`)).join("")}
-      <div class="puntos"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar el paso de capturas">${svg("pausa", 14)}</button>${fotos.map((_, k) => `<button type="button" data-k="${k}" class="${k ? "" : "on"}" aria-label="Ver captura ${k + 1}"></button>`).join("")}</div></div>`;
-  if (fotos.length) return img(fotos[0], 0, "");
+  // los comentarios («pies») se apilan en la misma celda: al cambiar de captura la tarjeta no salta de alto
+  const pies = (w.pies || []).length ? `<figcaption class="pies">${w.pies.map((p, k) => `<span class="${k ? "" : "on"}">${esc(p)}</span>`).join("")}</figcaption>` : "";
+  if (fotos.length > 1) return `<figure class="galeria"><div class="fotos">${fotos.map((s, k) => img(s, k, ` class="${k ? "" : "on"}"`)).join("")}</div>
+      <div class="puntos"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar el paso de capturas">${svg("pausa", 14)}</button>${fotos.map((_, k) => `<button type="button" data-k="${k}" class="${k ? "" : "on"}" aria-label="Ver captura ${k + 1}"></button>`).join("")}</div>${pies}</figure>`;
+  if (fotos.length) return `<figure><div class="fotos">${img(fotos[0], 0, "")}</div>${pies}</figure>`;
   return `<div class="sin-imagen" aria-hidden="true">${svg(w.icono, 56)}</div>`;
 }
 
@@ -133,9 +135,9 @@ function tarjeta(w) {
   a.className = "tarjeta";
   a.dataset.id = w.id;
   const icono = w.icono_img ? `<img src="${esc(w.icono_img)}" alt="" width="48" height="48">` : svg(w.icono, 28);
-  a.innerHTML = `<div class="vista">${miniatura(w)}</div>
+  a.innerHTML = `<div class="titulo"><span class="ico${w.icono_img ? " propio" : ""}" aria-hidden="true">${icono}</span><h3>${esc(w.titulo)}</h3></div>
+    <div class="vista">${miniatura(w)}</div>
     <div class="cuerpo">
-      <div class="titulo"><span class="ico${w.icono_img ? " propio" : ""}" aria-hidden="true">${icono}</span><h3>${esc(w.titulo)}</h3></div>
       <p class="resumen">${esc(w.resumen || "")}</p>
       <div class="insignia">${insignia(w)}</div>
     </div>
@@ -153,10 +155,11 @@ function tarjeta(w) {
 // Galería de capturas: cambia sola cada pocos segundos. Se para con su botón de pausa, al pasar el ratón, con el foco dentro,
 // en pantallas táctiles y si el sistema pide menos movimiento.
 function mostrar(g, k) {
-  const fotos = [...g.querySelectorAll("img")], pts = [...g.querySelectorAll(".puntos [data-k]")];
+  const fotos = [...g.querySelectorAll("img")], pts = [...g.querySelectorAll(".puntos [data-k]")], pies = [...g.querySelectorAll(".pies span")];
   g.dataset.i = k = (k + fotos.length) % fotos.length;
   fotos.forEach((f, j) => f.classList.toggle("on", j === k));
   pts.forEach((p, j) => p.classList.toggle("on", j === k));
+  pies.forEach((p, j) => p.classList.toggle("on", j === k));
 }
 document.addEventListener("click", e => {
   const p = e.target.closest(".galeria .puntos button");
@@ -172,8 +175,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("mouseover", e => { const g = e.target.closest(".galeria"); if (g) g.dataset.sobre = "1"; });
 document.addEventListener("mouseout", e => { const g = e.target.closest(".galeria"); if (g && !g.contains(e.relatedTarget)) delete g.dataset.sobre; });
-document.addEventListener("focusin", e => { const g = e.target.closest(".marco")?.querySelector(".galeria"); if (g) g.dataset.foco = "1"; });
-document.addEventListener("focusout", e => { const g = e.target.closest(".marco")?.querySelector(".galeria"); if (g) delete g.dataset.foco; });
+document.addEventListener("focusin", e => { const g = e.target.closest(".galeria"); if (g) g.dataset.foco = "1"; });
+document.addEventListener("focusout", e => { const g = e.target.closest(".galeria"); if (g) delete g.dataset.foco; });
 if (!matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) {
   setInterval(() => {
     if (document.hidden) return;

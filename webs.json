@@ -98,6 +98,12 @@
       "Python"
     ],
     "imagen": "img/galeria/visualizador-1.jpg",
+    "pies": [
+      "Resumen del archivo: un gráfico por columna, con su tipo y sus nulos.",
+      "Una variable a fondo: el histograma y la distribución teórica que mejor encaja.",
+      "Regresión del precio según los metros, sobre el mapa de densidad.",
+      "El precio frente a las demás variables, de la relación más fuerte a la más débil."
+    ],
     "imagenes": [
       "img/galeria/visualizador-1.jpg",
       "img/galeria/visualizador-2.jpg",
@@ -132,6 +138,12 @@
       "móvil"
     ],
     "imagen": "img/galeria/viajes-buscador-claro.jpg",
+    "pies": [
+      "Se escribe el viaje en una línea y sale el total de vuelos y alojamiento.",
+      "Todas las salidas del mes, ordenadas por lo que cuesta el viaje entero.",
+      "La ruta en el mapa, con el vuelo más barato que se ha encontrado.",
+      "El precio según el día de salida: en verde, los días más baratos."
+    ],
     "url": "",
     "estado": "activa",
     "imagenes": [
@@ -490,6 +502,9 @@
       "Python"
     ],
     "imagen": "img/clawd.jpg",
+    "pies": [
+      "Clawd con su gorra, tecleando en el portátil; debajo, más pequeño, de frente y junto a otro azul."
+    ],
     "url": "",
     "estado": "activa",
     "descargas": [
@@ -532,6 +547,9 @@
       "Python"
     ],
     "imagen": "img/consumo.jpg",
+    "pies": [
+      "El panel: ritmo de la semana, reparto por equipo, proyecto, modelo y tarea, y consumo por hora."
+    ],
     "url": "",
     "estado": "activa",
     "descargas": [

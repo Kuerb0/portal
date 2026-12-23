@@ -114,6 +114,8 @@ def webs():
         fotos = w.get("imagenes", []) + w.get("imagenes_oscuro", [])
         if w.get("imagenes_oscuro") and len(w["imagenes_oscuro"]) != len(w.get("imagenes", [])):
             errores.append(f"{nombre}: «imagenes_oscuro» tiene que llevar las mismas capturas que «imagenes»")
+        if w.get("pies") and len(w["pies"]) != len(w.get("imagenes") or [w.get("imagen")]):
+            errores.append(f"{nombre}: «pies» tiene que llevar un comentario por captura")
         rutas = [w[k] for k in RUTAS if w.get(k)] + fotos
         for d in w.get("descargas", []):
             sha = d.get("sha256", "")
