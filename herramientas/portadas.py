@@ -17,8 +17,8 @@ from construir import Edge  # noqa: E402
 
 # fichero, icono, nombre, frase, captura y color de fondo (el de la tarjeta, oscurecido para que la letra blanca se lea)
 PORTADAS = [
-    ("visualizador", "visualizador", "Visualizador de datos", "Mirar los datos antes de opinar", "visualizador-paso-2", "#8f1018"),
-    ("viajes", "viajes", "Viajes", "Qué fecha sale más barata", "viajes-paso-4-claro", "#1c4f9f"),
+    ("visualizador", "visualizador", "Visualizador de datos", "ETL, visualización y modelación automática", "visualizador-paso-2", "#8f1018"),
+    ("viajes", "viajes", "Viajes", "Presupuesta todo tu viaje, todo en un mismo sitio", "viajes-hoteles-claro", "#1c4f9f"),
     ("clawd", "clawd", "Clawd", "Un muñeco por cada chat", "clawd-paso-2", "#94401f"),
     ("consumo", "consumo", "Consumo", "Cuánto queda de la semana", "consumo-paso-2", "#12604a"),
 ]

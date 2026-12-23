@@ -99,24 +99,28 @@
     ],
     "imagen": "img/galeria/visualizador-portada.jpg",
     "pies": [
-      "Cómo funciona, en cuatro pasos.",
+      "Cómo funciona, en seis pasos.",
       "1. Se abre el archivo y sale un gráfico por columna, con su tipo y sus nulos.",
       "2. Se elige una variable y se ve su distribución, con la media, la mediana y los cuartiles.",
-      "3. Se compara el precio con las demás variables, para ver cuál se relaciona más.",
-      "4. Se ajusta la regresión del precio según los metros, sobre la nube de puntos."
+      "3. Se detecta la distribución teórica: se prueban las candidatas y la que mejor ajusta sale la primera.",
+      "4. Se compara el precio con las demás variables, para ver cuál se relaciona más.",
+      "5. Se ajusta el modelo y se leen sus resultados: R², AIC, coeficientes e intervalos.",
+      "6. Se forman grupos de clientes parecidos y se ven en un mapa, con las medias de cada uno."
     ],
     "imagenes": [
       "img/galeria/visualizador-portada.jpg",
       "img/galeria/visualizador-paso-1.jpg",
       "img/galeria/visualizador-paso-2.jpg",
+      "img/galeria/visualizador-teorica.jpg",
       "img/galeria/visualizador-paso-3.jpg",
-      "img/galeria/visualizador-paso-4.jpg"
+      "img/galeria/visualizador-modelo.jpg",
+      "img/galeria/visualizador-grupos.jpg"
     ],
     "puntos": [
-      "Abrir archivos CSV, Parquet o SQLite y ver qué hay en cada columna.",
-      "Encontrar los nulos y los tipos mal puestos antes de sacar conclusiones.",
-      "Ajustar regresiones y revisar los residuos, ya que un buen ajuste no siempre es un buen modelo.",
-      "Agrupar los datos con k-medias o DBSCAN y verlos en 3D.",
+      "Abrir CSV, Parquet o SQLite, ver los nulos de cada columna, filtrar filas y crear columnas nuevas.",
+      "Detectar la distribución teórica que mejor ajusta a cada variable: prueba hasta 40 continuas y las ordena por AIC.",
+      "Ajustar regresiones, con las variables elegidas de forma automática por AIC, y revisar los residuos.",
+      "Formar grupos con k-medias, DBSCAN y otros métodos, y verlos en un mapa.",
       "Guardar las notas del análisis en Markdown."
     ],
     "url": "",
@@ -148,32 +152,38 @@
     ],
     "imagen": "img/galeria/viajes-portada.jpg",
     "pies": [
-      "Cómo funciona, en cuatro pasos.",
-      "1. Se busca: destino, fechas y personas, y sale el total del viaje.",
+      "Cómo funciona, en seis pasos.",
+      "1. Se escribe el viaje en una línea, «Roma, 17/05/27 - 24/05/27, 2 personas», y sale el total.",
       "2. Se comparan las salidas, ordenadas por lo que cuesta el viaje entero.",
-      "3. Se mira la ruta en el mapa, con el precio del vuelo.",
-      "4. Se elige la fecha en el calendario: en verde, los días más baratos."
+      "3. Se busca hotel en el mapa: el color es el precio por noche y al pulsar sale su ficha.",
+      "4. Se mira la ruta en el mapa, con el precio del vuelo.",
+      "5. Se elige la fecha en el calendario: en verde, los días más baratos.",
+      "6. Se compara el mismo vuelo según los días que faltan, para saber cuánto cuesta esperar."
     ],
     "imagenes": [
       "img/galeria/viajes-portada.jpg",
-      "img/galeria/viajes-paso-1-claro.jpg",
+      "img/galeria/viajes-buscar-claro.jpg",
       "img/galeria/viajes-paso-2-claro.jpg",
+      "img/galeria/viajes-hoteles-claro.jpg",
       "img/galeria/viajes-paso-3-claro.jpg",
-      "img/galeria/viajes-paso-4-claro.jpg"
+      "img/galeria/viajes-paso-4-claro.jpg",
+      "img/galeria/viajes-antelacion-claro.jpg"
     ],
     "imagenes_oscuro": [
       "img/galeria/viajes-portada.jpg",
-      "img/galeria/viajes-paso-1-oscuro.jpg",
+      "img/galeria/viajes-buscar-oscuro.jpg",
       "img/galeria/viajes-paso-2-oscuro.jpg",
+      "img/galeria/viajes-hoteles-oscuro.jpg",
       "img/galeria/viajes-paso-3-oscuro.jpg",
-      "img/galeria/viajes-paso-4-oscuro.jpg"
+      "img/galeria/viajes-paso-4-oscuro.jpg",
+      "img/galeria/viajes-antelacion-oscuro.jpg"
     ],
     "puntos": [
       "Probar muchas fechas y destinos de una vez, en lugar de ir uno a uno.",
       "Ver el vuelo y el hotel sumados, ya que un vuelo barato puede acabar en un viaje caro.",
-      "Encontrar los días más baratos en un calendario de colores.",
-      "Guardar favoritos y poner alertas de precio.",
-      "Mirar también los trenes que salen de Madrid."
+      "Encontrar los días más baratos en un calendario y los hoteles según su precio en un mapa.",
+      "Ver cuánto más caro sale el mismo vuelo cuando se acerca la salida.",
+      "Guardar favoritos y poner alertas de precio."
     ],
     "url": "",
     "estado": "activa",
