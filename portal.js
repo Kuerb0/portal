@@ -3,6 +3,10 @@ const rejilla = document.getElementById("rejilla");
 
 // Iconos Material de 24x24 (relleno). Un nombre desconocido usa «apps».
 const ICONOS = {
+  anterior: "M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z",
+  siguiente: "M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z",
+  cerrar: "M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z",
+  ampliar: "M7 14H5v5h5v-2H7zM5 10h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z",
   avion: "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
   grafico: "M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z",
   euro: "M15 18.5c-2.51 0-4.68-1.42-5.76-3.5H15v-2H8.58c-.05-.33-.08-.66-.08-1s.03-.67.08-1H15V9H9.24C10.32 6.92 12.5 5.5 15 5.5c1.61 0 3.09.59 4.23 1.57L21 5.3C19.41 3.87 17.3 3 15 3c-3.92 0-7.24 2.51-8.48 6H3v2h3.06c-.04.33-.06.66-.06 1s.02.67.06 1H3v2h3.52c1.24 3.49 4.56 6 8.48 6 2.31 0 4.41-.87 6-2.3l-1.78-1.77c-1.13.98-2.6 1.57-4.22 1.57z",
@@ -65,12 +69,14 @@ function miniatura(w) {
   const fotos = w.imagenes && w.imagenes.length ? w.imagenes : w.imagen ? [w.imagen] : [];
   const img = (claro, k, extra) => {
     const oscuro = (w.imagenes_oscuro || [])[k], s = oscuro && seVeOscuro() ? oscuro : claro;
-    return `<picture><source srcset="${esc(webp(s))}" type="image/webp"><img${extra}${oscuro ? ` data-claro="${esc(claro)}" data-oscuro="${esc(oscuro)}"` : ""} src="${esc(s)}" alt="Captura${fotos.length > 1 ? " " + (k + 1) : ""} de ${esc(w.titulo)}" width="640" height="360" loading="lazy" decoding="async"></picture>`;
+    return `<picture><source srcset="${esc(webp(s))}" type="image/webp"><img${extra}${oscuro ? ` data-claro="${esc(claro)}" data-oscuro="${esc(oscuro)}"` : ""} src="${esc(s)}" alt="Imagen${fotos.length > 1 ? " " + (k + 1) : ""} de ${esc(w.titulo)}" width="640" height="360" loading="lazy" decoding="async"></picture>`;
   };
   // los comentarios («pies») se apilan en la misma celda: al cambiar de captura la tarjeta no salta de alto
   const pies = (w.pies || []).length ? `<figcaption class="pies">${w.pies.map((p, k) => `<span class="${k ? "" : "on"}">${esc(p)}</span>`).join("")}</figcaption>` : "";
+  const boton = (clase, icono, texto, extra = "") => `<button type="button" class="${clase}" aria-label="${texto}"${extra}>${svg(icono, 18)}</button>`;
   if (fotos.length > 1) return `<figure class="galeria"><div class="fotos">${fotos.map((s, k) => img(s, k, ` class="${k ? "" : "on"}"`)).join("")}</div>
-      <div class="puntos"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar el paso de capturas">${svg("pausa", 14)}</button>${fotos.map((_, k) => `<button type="button" data-k="${k}" class="${k ? "" : "on"}" aria-label="Ver captura ${k + 1}"></button>`).join("")}</div>${pies}</figure>`;
+      <div class="puntos">${boton("anterior", "anterior", "Imagen anterior")}${fotos.map((_, k) => `<button type="button" data-k="${k}" class="${k ? "" : "on"}" aria-label="Ver imagen ${k + 1}"></button>`).join("")}${boton("siguiente", "siguiente", "Imagen siguiente")}
+        <span class="extra">${boton("pausa", "pausa", "Pausar el paso de imágenes", ' aria-pressed="false"')}${boton("ampliar", "ampliar", "Ver la imagen en grande")}</span></div>${pies}</figure>`;
   if (fotos.length) return `<figure><div class="fotos">${img(fotos[0], 0, "")}</div>${pies}</figure>`;
   return `<div class="sin-imagen" aria-hidden="true">${svg(w.icono, 56)}</div>`;
 }
@@ -112,6 +118,12 @@ function huellas(w) {
       <button type="button" data-copiar="${esc(d.sha256)}" aria-label="Copiar la huella de ${esc(nombreArchivo(d))}">Copiar</button></li>`).join("")}</ul>`;
 }
 
+// Sin descarga no hay huellas: en su sitio van los pasos en pequeño, y cada uno abre su imagen en grande.
+function pasos(w) {
+  if ((w.pies || []).length < 2 || (w.imagenes || []).length !== w.pies.length) return "";
+  return `<h4>Paso a paso</h4><ol>${w.pies.slice(1).map((p, j) => `<li><button type="button" data-ver="${j + 1}"><img src="${esc(webp(w.imagenes[j + 1]))}" alt="" width="80" height="45" loading="lazy" decoding="async"><span>${esc(p)}</span></button></li>`).join("")}</ol>`;
+}
+
 // De «novedades» solo sale lo de la última versión; el resto está en las notas de la Release.
 function ultimaNovedad(w) {
   const n = (w.novedades || "").split("\n")[0], corte = n.slice(1).search(/\.\s+\p{Lu}[\p{L} ]* \d+\.\d+(\.\d+)?:/u);
@@ -141,18 +153,19 @@ function tarjeta(w) {
       <p class="resumen">${esc(w.resumen || "")}</p>
       <div class="insignia">${insignia(w)}</div>
     </div>
+    <div class="puedes">${(w.puntos || []).length ? `<h4>Qué puedes hacer</h4><ul>${w.puntos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}</div>
     <div class="acciones">
       <div class="principales">${principal(w)}</div>
       ${esBat(w) ? `<p class="aviso-bat">Se instala con un archivo .bat. <a href="#instalar-${esc(w.id)}">Qué hace y cómo abrirlo</a></p>` : ""}
       <div class="secundarias">${secundarias(w)}</div>
       ${w.nota_imagen ? `<p class="aviso-bat">${esc(w.nota_imagen)}</p>` : ""}
     </div>
-    <div class="huellas">${huellas(w)}</div>
+    <div class="huellas">${huellas(w) || pasos(w)}</div>
     ${detalle(w)}`;
   return a;
 }
 
-// Galería de capturas: cambia sola cada pocos segundos. Se para con su botón de pausa, al pasar el ratón, con el foco dentro,
+// Galería (portada y pasos): cambia sola cada pocos segundos. Se para con su botón de pausa, al pasar el ratón, con el foco dentro,
 // en pantallas táctiles y si el sistema pide menos movimiento.
 function mostrar(g, k) {
   const fotos = [...g.querySelectorAll("img")], pts = [...g.querySelectorAll(".puntos [data-k]")], pies = [...g.querySelectorAll(".pies span")];
@@ -161,17 +174,55 @@ function mostrar(g, k) {
   pts.forEach((p, j) => p.classList.toggle("on", j === k));
   pies.forEach((p, j) => p.classList.toggle("on", j === k));
 }
-document.addEventListener("click", e => {
-  const p = e.target.closest(".galeria .puntos button");
-  if (!p) return;
-  const g = p.closest(".galeria");
-  if (p.dataset.k) mostrar(g, +p.dataset.k);
-  const parar = p.dataset.k !== undefined || !g.dataset.pausa;
+function pausar(g, parar) {
   if (parar) g.dataset.pausa = "1"; else delete g.dataset.pausa;
   const b = g.querySelector(".pausa");
   b.setAttribute("aria-pressed", String(parar));
-  b.setAttribute("aria-label", parar ? "Seguir pasando capturas" : "Pausar el paso de capturas");
-  b.innerHTML = svg(parar ? "play" : "pausa", 14);
+  b.setAttribute("aria-label", parar ? "Seguir pasando imágenes" : "Pausar el paso de imágenes");
+  b.innerHTML = svg(parar ? "play" : "pausa", 18);
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-ver]");
+  if (v) { const suya = v.closest(".tarjeta").querySelector(".galeria"); mostrar(suya, +v.dataset.ver); return ampliar(suya); }
+  const g = e.target.closest(".galeria");
+  if (!g) return;
+  const p = e.target.closest(".puntos button"), i = +(g.dataset.i || 0);
+  if (!p) { if (e.target.closest(".fotos")) ampliar(g); return; }
+  if (p.classList.contains("ampliar")) return ampliar(g);
+  if (p.classList.contains("pausa")) return pausar(g, !g.dataset.pausa);
+  mostrar(g, p.dataset.k ? +p.dataset.k : p.classList.contains("anterior") ? i - 1 : i + 1);
+  pausar(g, true);
+});
+
+// Imagen en grande: un <dialog> que enseña la imagen activa de la galería, así que sigue su orden, su comentario y el tema.
+const grande = document.createElement("dialog");
+let galeriaAbierta = null;
+grande.className = "grande";
+grande.setAttribute("aria-label", "Imagen en grande");
+grande.innerHTML = `<img alt=""><div class="barra"><button type="button" data-paso="-1" aria-label="Imagen anterior">${svg("anterior", 26)}</button><p aria-live="polite"></p>
+  <button type="button" data-paso="1" aria-label="Imagen siguiente">${svg("siguiente", 26)}</button><button type="button" data-cerrar aria-label="Cerrar">${svg("cerrar", 24)}</button></div>`;
+document.body.append(grande);
+function pintarGrande(paso) {
+  mostrar(galeriaAbierta, +(galeriaAbierta.dataset.i || 0) + paso);
+  const activa = galeriaAbierta.querySelector("img.on"), pie = galeriaAbierta.querySelector(".pies .on"), i = grande.querySelector("img");
+  i.src = webp(activa.getAttribute("src"));
+  i.alt = activa.alt;
+  grande.querySelector("p").textContent = pie ? pie.textContent : "";
+}
+function ampliar(g) {
+  galeriaAbierta = g;
+  pausar(g, true);
+  pintarGrande(0);
+  grande.showModal();
+}
+grande.addEventListener("click", e => {
+  const b = e.target.closest("[data-paso]");
+  if (b) pintarGrande(+b.dataset.paso);
+  else if (e.target === grande || e.target.closest("[data-cerrar]")) grande.close();
+});
+grande.addEventListener("keydown", e => {
+  const paso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (paso) { e.preventDefault(); pintarGrande(paso); }
 });
 document.addEventListener("mouseover", e => { const g = e.target.closest(".galeria"); if (g) g.dataset.sobre = "1"; });
 document.addEventListener("mouseout", e => { const g = e.target.closest(".galeria"); if (g && !g.contains(e.relatedTarget)) delete g.dataset.sobre; });
@@ -181,7 +232,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) 
   setInterval(() => {
     if (document.hidden) return;
     document.querySelectorAll(".galeria").forEach(g => { if (!g.dataset.sobre && !g.dataset.pausa && !g.dataset.foco) mostrar(g, +(g.dataset.i || 0) + 1); });
-  }, 3500);
+  }, 4500);
 }
 
 
@@ -225,8 +276,7 @@ function cargar() {
     return r.json();
   }).then(d => {
     pintar(d);
-    const im = rejilla.querySelector(".vista img");
-    if (im) { im.loading = "eager"; im.fetchPriority = "high"; }
+    rejilla.querySelectorAll("li:nth-child(-n+2) .vista picture:first-child img").forEach(im => { im.loading = "eager"; im.fetchPriority = "high"; });
     const destino = document.getElementById(location.hash.slice(1));      // las tarjetas mueven lo de abajo: se vuelve a ir al ancla
     if (destino) destino.scrollIntoView();
   }).catch(() => { sinDatos.hidden = false; });

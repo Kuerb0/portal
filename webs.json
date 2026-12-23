@@ -97,18 +97,27 @@
       "DuckDB",
       "Python"
     ],
-    "imagen": "img/galeria/visualizador-1.jpg",
+    "imagen": "img/galeria/visualizador-portada.jpg",
     "pies": [
-      "Resumen del archivo: un gráfico por columna, con su tipo y sus nulos.",
-      "Una variable a fondo: el histograma y la distribución teórica que mejor encaja.",
-      "Regresión del precio según los metros, sobre el mapa de densidad.",
-      "El precio frente a las demás variables, de la relación más fuerte a la más débil."
+      "Cómo funciona, en cuatro pasos.",
+      "1. Se abre el archivo y sale un gráfico por columna, con su tipo y sus nulos.",
+      "2. Se elige una variable y se ve su distribución, con la media, la mediana y los cuartiles.",
+      "3. Se compara el precio con las demás variables, para ver cuál se relaciona más.",
+      "4. Se ajusta la regresión del precio según los metros, sobre la nube de puntos."
     ],
     "imagenes": [
-      "img/galeria/visualizador-1.jpg",
-      "img/galeria/visualizador-2.jpg",
-      "img/galeria/visualizador-3.jpg",
-      "img/galeria/visualizador-4.jpg"
+      "img/galeria/visualizador-portada.jpg",
+      "img/galeria/visualizador-paso-1.jpg",
+      "img/galeria/visualizador-paso-2.jpg",
+      "img/galeria/visualizador-paso-3.jpg",
+      "img/galeria/visualizador-paso-4.jpg"
+    ],
+    "puntos": [
+      "Abrir archivos CSV, Parquet o SQLite y ver qué hay en cada columna.",
+      "Encontrar los nulos y los tipos mal puestos antes de sacar conclusiones.",
+      "Ajustar regresiones y revisar los residuos, ya que un buen ajuste no siempre es un buen modelo.",
+      "Agrupar los datos con k-medias o DBSCAN y verlos en 3D.",
+      "Guardar las notas del análisis en Markdown."
     ],
     "url": "",
     "estado": "activa",
@@ -137,27 +146,37 @@
       "mapa",
       "móvil"
     ],
-    "imagen": "img/galeria/viajes-buscador-claro.jpg",
+    "imagen": "img/galeria/viajes-portada.jpg",
     "pies": [
-      "Se escribe el viaje en una línea y sale el total de vuelos y alojamiento.",
-      "Todas las salidas del mes, ordenadas por lo que cuesta el viaje entero.",
-      "La ruta en el mapa, con el vuelo más barato que se ha encontrado.",
-      "El precio según el día de salida: en verde, los días más baratos."
+      "Cómo funciona, en cuatro pasos.",
+      "1. Se busca: destino, fechas y personas, y sale el total del viaje.",
+      "2. Se comparan las salidas, ordenadas por lo que cuesta el viaje entero.",
+      "3. Se mira la ruta en el mapa, con el precio del vuelo.",
+      "4. Se elige la fecha en el calendario: en verde, los días más baratos."
+    ],
+    "imagenes": [
+      "img/galeria/viajes-portada.jpg",
+      "img/galeria/viajes-paso-1-claro.jpg",
+      "img/galeria/viajes-paso-2-claro.jpg",
+      "img/galeria/viajes-paso-3-claro.jpg",
+      "img/galeria/viajes-paso-4-claro.jpg"
+    ],
+    "imagenes_oscuro": [
+      "img/galeria/viajes-portada.jpg",
+      "img/galeria/viajes-paso-1-oscuro.jpg",
+      "img/galeria/viajes-paso-2-oscuro.jpg",
+      "img/galeria/viajes-paso-3-oscuro.jpg",
+      "img/galeria/viajes-paso-4-oscuro.jpg"
+    ],
+    "puntos": [
+      "Probar muchas fechas y destinos de una vez, en lugar de ir uno a uno.",
+      "Ver el vuelo y el hotel sumados, ya que un vuelo barato puede acabar en un viaje caro.",
+      "Encontrar los días más baratos en un calendario de colores.",
+      "Guardar favoritos y poner alertas de precio.",
+      "Mirar también los trenes que salen de Madrid."
     ],
     "url": "",
     "estado": "activa",
-    "imagenes": [
-      "img/galeria/viajes-buscador-claro.jpg",
-      "img/galeria/viajes-resultados-claro.jpg",
-      "img/galeria/viajes-mapa-claro.jpg",
-      "img/galeria/viajes-calendario-claro.jpg"
-    ],
-    "imagenes_oscuro": [
-      "img/galeria/viajes-buscador-oscuro.jpg",
-      "img/galeria/viajes-resultados-oscuro.jpg",
-      "img/galeria/viajes-mapa-oscuro.jpg",
-      "img/galeria/viajes-calendario-oscuro.jpg"
-    ],
     "descargas": [
       {
         "texto": "Windows",
@@ -501,9 +520,26 @@
       "permisos",
       "Python"
     ],
-    "imagen": "img/clawd.jpg",
+    "imagen": "img/galeria/clawd-portada.jpg",
     "pies": [
-      "Clawd con su gorra, tecleando en el portátil; debajo, más pequeño, de frente y junto a otro azul."
+      "Cómo funciona, en cuatro pasos.",
+      "1. Aparece un muñeco por cada chat abierto, con el nombre de su proyecto.",
+      "2. Mientras el chat trabaja, el muñeco también: aquí, delante del ordenador.",
+      "3. Cuando el chat necesita algo, sale un aviso junto al muñeco.",
+      "4. El muñeco crece según los tokens que lleva gastados el chat."
+    ],
+    "imagenes": [
+      "img/galeria/clawd-portada.jpg",
+      "img/galeria/clawd-paso-1.jpg",
+      "img/galeria/clawd-paso-2.jpg",
+      "img/galeria/clawd-paso-3.jpg",
+      "img/galeria/clawd-paso-4.jpg"
+    ],
+    "puntos": [
+      "Saber qué hace cada chat sin tener que abrirlo.",
+      "Enterarse, con un «?» o un «!» y un sonido, de que un chat está esperando.",
+      "Abrir el chat con un clic en su muñeco.",
+      "Ver qué chats pesan más, ya que el muñeco crece con los tokens."
     ],
     "url": "",
     "estado": "activa",
@@ -526,7 +562,8 @@
     "orden": 115,
     "destacada": 3,
     "privacidad": "Lee tus chats de Claude Code en tu PC para saber qué hace cada uno. Solo salen de él si pulsas «Resumir chat»: entonces manda los últimos mensajes de ese chat a Claude, con tu propia cuenta. Por lo demás, por internet solo mira si hay versión nueva.",
-    "icono_img": "img/iconos/clawd.png"
+    "icono_img": "img/iconos/clawd.png",
+    "nota_imagen": "Capturas con datos inventados."
   },
   {
     "id": "consumo",
@@ -546,9 +583,27 @@
       "plugin",
       "Python"
     ],
-    "imagen": "img/consumo.jpg",
+    "imagen": "img/galeria/consumo-portada.jpg",
     "pies": [
-      "El panel: ritmo de la semana, reparto por equipo, proyecto, modelo y tarea, y consumo por hora."
+      "Cómo funciona, en cuatro pasos.",
+      "1. Se ve cuánto se lleva gastado de la semana y de la sesión de 5 horas.",
+      "2. Se mira en qué se ha ido: por proyecto, por sesión y por chat.",
+      "3. Se abre el panel, con el ritmo de la semana y el consumo por hora.",
+      "4. Se repasa el mes, por proyecto, equipo, modelo y tarea."
+    ],
+    "imagenes": [
+      "img/galeria/consumo-portada.jpg",
+      "img/galeria/consumo-paso-1.jpg",
+      "img/galeria/consumo-paso-2.jpg",
+      "img/galeria/consumo-paso-3.jpg",
+      "img/galeria/consumo-paso-4.jpg"
+    ],
+    "puntos": [
+      "Saber si el límite llega al final de la semana o se acaba antes.",
+      "Ver qué proyecto, modelo o tarea gasta más.",
+      "Consultar el histórico en euros, dólares o tokens.",
+      "Sacar un resumen en HTML o en vídeo.",
+      "Juntar el consumo de varios ordenadores."
     ],
     "url": "",
     "estado": "activa",
@@ -572,7 +627,8 @@
     "orden": 120,
     "destacada": 4,
     "privacidad": "No envía tus datos a ningún servidor mío. Pregunta tus límites a Anthropic con la sesión de Claude Code que ya tienes, y mira este portal para saber si hay versión nueva. Si usas una carpeta sincronizada (OneDrive, por defecto Claude-consumo), escribe en ella varias cosas: los datos de consumo de cada equipo y su historial, con nombres de proyecto y sesión, para juntarlos; un resumen para verlo en el móvil, que también lleva el reparto por proyecto; los ajustes y colores de la app, para poder usarlos en otro equipo; y un semáforo (color, una frase como «Puedes usarlo», el motivo, los porcentajes previstos de 5 h y de la semana, la hora y, si lo escribes, tu nombre), que no lleva proyectos ni sesiones. Lo ve quien tenga acceso a esa carpeta: tus equipos, las personas con las que la compartas y los móviles con los que la sincronices. Como el resto de la carpeta, pasa también por el servicio que la sincroniza.",
-    "icono_img": "img/iconos/consumo.png"
+    "icono_img": "img/iconos/consumo.png",
+    "nota_imagen": "Capturas con datos inventados."
   },
   {
     "id": "gestoralarmas",

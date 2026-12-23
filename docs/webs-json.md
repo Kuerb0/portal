@@ -15,6 +15,7 @@ Es la única fuente de las tarjetas. La portada enseña las que llevan `destacad
 | `imagen` / `imagenes`, `icono_img`, `icono_app` | miniatura e iconos; cada `.jpg` con su `.webp` |
 | `imagenes_oscuro` | las mismas capturas en tema oscuro, en el mismo orden y número que `imagenes`; se ve el juego del tema del visitante |
 | `pies` | comentario visible bajo cada captura, uno por imagen y en el mismo orden; dice solo lo que se ve en ella |
+| `puntos` | lista «Qué puedes hacer» de la tarjeta: de 3 a 5 frases cortas |
 | `nota_imagen` | aviso bajo la captura (p. ej., que los datos son inventados) |
 | `version`, `descargas` | apps: `{texto, archivo, bytes, sha256}`; la huella se ve en la tarjeta; `.exe`/`.bat`/`.msi`/`.apk` son la acción principal |
 | `version_web` | dirección de la versión web de una app; da el botón «Probar en la web» |

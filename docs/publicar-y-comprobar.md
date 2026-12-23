@@ -22,6 +22,7 @@ Un solo comando (`--rapido`: sin red ni navegador). Falla si:
 `python herramientas/humo.py [etiqueta]` sirve la carpeta, abre la página con Edge sin ventana a 1400 px (oscuro, claro y con movimiento reducido), 768 px y 375 px y falla si hay desbordamiento horizontal, si no salen las cuatro tarjetas (`TARJETAS`), si un botón se parte o se corta, si una fila no alinea título, resumen, insignia y acciones o si el visor de flujogramas se ve. También abre `inicio/`, `vuelos/`, `finanzas/`, `guias/` y `404.html`, y falla si en cualquier página hay un error de JavaScript, un recurso que no carga o un bloqueo de la CSP. Deja capturas en `herramientas/capturas/<etiqueta>/` (fuera de git).
 
 ## Imágenes
+- Portadas (`img/galeria/<n>-portada.jpg`, la primera imagen de cada app destacada): `python herramientas/portadas.py`; las frases y colores están en su lista `PORTADAS`. Después van los pasos, `<n>-paso-1..4.jpg` (1600×900), con el pie numerado.
 - WebP: tras añadir o cambiar una captura, `python herramientas/webp.py`.
 - Imagen para compartir (`img/og.jpg`, 1200×630): `python herramientas/og.py`; rehacerla si cambian el nombre, el lema o las capturas.
 

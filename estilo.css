@@ -47,21 +47,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acento);outline-off
 
 /* ---- contenido y buscador (el buscador lo usa 404.html) */
 main:focus{outline:none}
-main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
+main{max-width:69rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .buscador{position:relative;flex:1 1 16rem;max-width:24rem}
 .buscador input{width:100%;padding:.6rem 2.4rem .6rem 1rem;border-radius:var(--r-l);border:1px solid var(--borde);background:var(--tarjeta);color:var(--texto);font:inherit;font-size:1rem}
 .buscador kbd{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);padding:0 .4rem;border:1px solid var(--borde);border-radius:var(--r-s);font:inherit;font-size:.8rem;color:var(--suave);pointer-events:none}
 .buscador input:focus+kbd,.buscador input:not(:placeholder-shown)+kbd{display:none}
 .buscador input:focus{outline:2px solid var(--acento);outline-offset:1px}
 
-/* ---- bloques y rejilla. Cada tarjeta ocupa seis filas compartidas con sus vecinas: título, captura, texto, botones, huellas y detalle quedan a la misma altura */
+/* ---- bloques y rejilla. Cada tarjeta ocupa siete filas compartidas con sus vecinas: título, imágenes, texto, qué se puede hacer, botones, huellas y detalle quedan a la misma altura */
 .bloque{margin:0 0 3.5rem;scroll-margin-top:1rem}
 .bloque h2{margin:0 0 1.2rem;font-size:1.5rem;line-height:1.25;letter-spacing:-.01em}
 .bloque a,.detalle a,.huellas a{color:var(--acento);font-weight:600}
-.rejilla{display:grid;gap:1.1rem;margin:0;padding:0;list-style:none}
-@media (min-width:600px){.rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1180px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* 2 o 4 por fila: con cuatro proyectos no queda uno suelto */
-.rejilla>li{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0;min-width:0}
+.rejilla{display:grid;grid-template-columns:minmax(0,32.5rem);justify-content:center;gap:1.6rem;margin:0;padding:0;list-style:none}
+@media (min-width:820px){.rejilla{grid-template-columns:repeat(2,minmax(0,32.5rem))}}   /* como mucho dos por fila */
+@media (max-width:819px){main{max-width:34.9rem}}   /* una por fila: el título y los textos, al ancho de la tarjeta */
+.rejilla>li{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;min-width:0}
 [data-id]{--color:var(--acento)}
 [data-id="visualizador"]{--color:light-dark(#c2151e,#ff9a9a)}
 [data-id="viajes-app"]{--color:light-dark(#1f5fcc,#8db8ff)}
@@ -76,14 +76,16 @@ main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .vista img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .5s ease}
 .galeria img{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
 .galeria img.on{opacity:1}
-.puntos{display:flex;justify-content:center;align-items:center;margin-top:.2rem}
+.fotos{cursor:zoom-in}
+.puntos{position:relative;display:flex;justify-content:center;align-items:center;margin-top:.4rem}
+.puntos .extra{position:absolute;right:0;display:flex}
 .pies{display:grid;margin-top:.4rem;font-size:.85rem;line-height:1.4}
 .puntos+.pies{margin-top:.1rem}
 .pies span{grid-area:1/1;visibility:hidden}
 .pies .on{visibility:visible}
 .puntos button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:var(--texto);cursor:pointer}   /* zona pulsable de 24 px; el punto se dibuja dentro */
+.puntos button:not([data-k]){width:32px;height:32px}
 .puntos [data-k]::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--suave)}
-.puntos .pausa{margin-right:.2rem}
 @media (prefers-reduced-motion:reduce),(pointer:coarse){.puntos .pausa{display:none}}   /* ahí la galería no se mueve sola */
 .puntos [data-k].on::before{border-color:var(--color);background:var(--color)}
 .sin-imagen{display:grid;place-items:center;aspect-ratio:16/9;color:var(--acento);opacity:.35}
@@ -96,6 +98,10 @@ main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .ico.propio img{width:100%;height:100%;border-radius:var(--r-m);object-fit:cover}
 .titulo h3{margin:0;font-size:1.15rem;line-height:1.25;flex:1}
 .resumen{margin:0;font-size:.95rem;line-height:1.5}
+.puedes:not(:empty){padding:0 1rem 1rem}
+.puedes h4{margin:0 0 .4rem;font-size:.95rem}
+.puedes ul{display:grid;gap:.35rem;margin:0;padding-left:1.1rem;font-size:.92rem;line-height:1.45}
+.puedes li::marker{color:var(--color)}
 .insignia{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto}
 .insignia .estado{padding-inline:.5rem}
 .estado{display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;padding:.2rem .7rem;border-radius:999px;background:var(--marco)}
@@ -121,21 +127,25 @@ main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .huellas{padding:.8rem 1rem;border-top:1px solid var(--borde)}
 .huellas h4{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;margin:0 0 .6rem;font-size:.9rem}
 .huellas ul{display:grid;gap:.7rem;margin:0;padding:0;list-style:none}
-.huellas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;align-items:center;font-size:.85rem}
-.huellas li span{grid-column:1/-1;overflow-wrap:anywhere}
+.huellas ul li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;align-items:center;font-size:.85rem}
+.huellas ul span{grid-column:1/-1;overflow-wrap:anywhere}
 .huellas code{font-family:ui-monospace,Consolas,monospace;font-size:.75rem;line-height:1.45;overflow-wrap:anywhere;color:var(--suave)}
+.huellas ol{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
+.huellas ol button{display:grid;grid-template-columns:80px minmax(0,1fr);gap:.7rem;align-items:center;width:100%;padding:0;border:0;text-align:left;font-size:.85rem;line-height:1.35}
+.huellas ol img{display:block;width:80px;height:45px;object-fit:cover;border-radius:var(--r-s)}
 .huellas button{padding:.25rem .7rem;border:1px solid var(--borde-marco);border-radius:var(--r-s);background:none;color:var(--texto);font:inherit;font-size:.8rem;cursor:pointer}
 .huellas button:hover{border-color:var(--acento);color:var(--acento)}
 
 /* ---- más información, plegada */
-.detalle{border-top:1px solid var(--borde);padding:0 1rem;grid-row:6}
+.detalle{border-top:1px solid var(--borde);padding:0 1rem;grid-row:7}
 .detalle summary{display:list-item;align-content:center;padding:.8rem 0;font-weight:600;cursor:pointer}
 .detalle p{margin:0 0 .9rem;line-height:1.55}
 .detalle h4{margin:0 0 .2rem;font-size:.95rem}
 
 /* ---- explicaciones: cómo instalar y cómo comprobar */
 .texto{max-width:none;padding:1.75rem;border:1px solid var(--borde);border-radius:var(--r-l);background:var(--tarjeta)}
-.texto p,.texto>ol{max-width:44rem;line-height:1.6}
+.texto p,.texto>ol{line-height:1.6}
+@media (min-width:820px){.texto>ol{columns:2;column-gap:2.5rem}.texto>ol>li{break-inside:avoid}}
 .texto ol,.texto ul{padding-left:1.3rem}
 .texto li{margin:.5rem 0}
 .texto code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;padding:.1rem .3rem;border-radius:var(--r-s);background:var(--marco);overflow-wrap:anywhere}
@@ -155,6 +165,16 @@ main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .pie a{color:var(--acento);font-weight:600}
 @media (prefers-reduced-motion:reduce){.tarjeta,.vista img,.galeria img,.perfil,.boton svg{animation:none;transition:none}}
 
+/* ---- imagen en grande */
+.grande{box-sizing:border-box;width:min(96vw,100rem,calc((100dvh - 7rem)*16/9));max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r-l);overflow:hidden;background:var(--tarjeta);color:var(--texto)}
+.grande::backdrop{background:rgba(30,20,14,.82)}
+.grande img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.grande .barra{display:flex;align-items:center;gap:.3rem;padding:.4rem .6rem}
+.grande p{flex:1;margin:0;text-align:center;line-height:1.4}
+.grande button{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:var(--r-m);background:none;color:inherit;cursor:pointer}
+.grande button:hover{background:color-mix(in srgb,var(--acento) 14%,transparent)}
+html:has(.grande[open]){overflow:hidden}
+
 /* ---- visor de esquemas */
 .visor-modal{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:rgba(30,20,14,.78);backdrop-filter:blur(3px)}
 .visor-modal.on{display:flex}
@@ -171,6 +191,8 @@ main{max-width:72rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 @media (pointer:coarse){
   .boton.sec,.tema,.visor-modal .btn,.huellas button,.detalle summary{min-height:2.75rem}
   .secciones a{min-height:2.75rem;align-content:center}
+  .puntos [data-k]{display:none}   /* los puntos son pequeños para el dedo: quedan las flechas, y el pie dice el paso */
+  .puntos button:not([data-k]){width:2.75rem;height:2.75rem}
 }
 
 /* ---- sin datos (sin red ni copia guardada) o sin JavaScript: enlaces directos */
